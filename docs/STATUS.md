@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built. Every phase in `docs/plan.md` is done and `npm test` passes. Success criterion 8 still needs your own walkthrough (see the end of this page).
+The MVP is built. Every phase in `docs/changes/mvp/plan.md` is done and `npm test` passes. Success criterion 8 still needs your own walkthrough (see the end of this page).
 
 ## How to run Accountable
 
@@ -28,11 +28,11 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 
 ## Done
 
-- 2026-11-28: Refined `docs/intent.md` after an interview: delete behaviour, required fields, stage probabilities, close dates on Won/Lost, optional links, timelines, sample data size and dashboard range.
+- 2026-11-28: Refined the MVP's intent (now `docs/changes/mvp/intent.md`) after an interview: delete behaviour, required fields, stage probabilities, close dates on Won/Lost, optional links, timelines, sample data size and dashboard range.
 - 2026-11-28: Wrote `docs/spec.md`: requirements and design for the MVP, with open concerns listed at the top.
 - 2026-11-29: Made three mockups of the dashboard and pipeline in `docs/mockups/` (A Ledger, B Midnight band, C Today first), each with a screenshot beside its HTML. They share `shared/data.js` (sample figures, chart helpers) and `shared/mockup.css` (brand tokens).
 - 2026-11-29: Chose the design direction: mockup D (`docs/mockups/d-final-*`), which is mockup B with mockup C's pipeline board and a new top-down funnel. Updated `docs/spec.md` (Design direction, R7, R8, Look and feel).
-- 2026-11-29: Wrote `docs/plan.md`: files that change, seven build phases, risks, and the unit, end-to-end and manual proof.
+- 2026-11-29: Wrote the MVP's plan (now `docs/changes/mvp/plan.md`): files that change, seven build phases, risks, and the unit, end-to-end and manual proof.
 - 2026-11-29: **Phase 1, scaffolding.** npm workspace and `pyproject.toml`; FastAPI with `/api/health`; Vite + React + TypeScript with the `/api` proxy; `scripts/dev.mjs` (install-if-missing, both servers, prints the address); brand tokens, bundled fonts, top bar and the eight routes; `npm test` running all three suites.
 - 2026-11-29: **Phase 2, database and sample data.** Four tables with the one-link check constraint and indexes; `ACCOUNTABLE_DB` override; create-and-seed on first start; `seed.py` with a fixed random seed and dates relative to the seed day (15 organizations, 40 contacts, 40 deals, 110 activities plus every deal's stage history, 4 late deals, 15 follow-ups); `npm run seed` that deletes rows in one transaction, so it is safe while the app runs.
 - 2026-11-29: **Phase 3, organizations, contacts and deals.** Validation with a message per field in the backend (Pydantic) and the forms (Zod); one `stage_rules` module used by create, edit and move; delete impact and deletes in one transaction; `DataTable` (TanStack Table) with search, sort and empty states; side-panel forms; confirm dialog with counts; contact status filter; global search in the top bar.
@@ -42,6 +42,7 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 - 2026-11-29: **Phase 7, end-to-end tests, checks and walkthrough.** Playwright specs for every success criterion; contrast check and fixes; 1024px check and fixes; clean-copy run of `npm run dev`; walkthrough in Chrome (below).
 - 2026-11-30: Added a Testing section to `AGENTS.md` (`npm test` runs all three suites and fails if any fails). Ran it: all passing.
 - 2026-11-30: Fixed the review findings (`docs/REVIEW.md`): a probability typed with a stage change is kept even when it equals the old one; the API refuses requests for any host but this computer (DNS rebinding); `.mcp.json` pins `@playwright/mcp`; removed a stray `course/for_agents/temp.txt`; AGENTS.md points to the brand skill and the review policy.
+- 2026-11-30: Reorganized the docs for future changes. `docs/spec.md` now describes the whole product as it stands (problem statement, every requirement as built, design) and is the authority; the MVP's intent and plan moved to `docs/changes/mvp/`. AGENTS.md says to read the spec first and only the current branch's `docs/changes/<branch name>/` folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 - 2026-11-30: Compared the dashboard and pipeline with mockup D at 1440px in Chrome through Playwright and fixed what differed: dashboard content width (1360px, as in the mockup), Pipeline icon (Lucide `Kanban`, in the nav and the Open pipeline tile), roomier nav tabs on wide screens, a smaller pipeline header title and figures, Won/Lost rows without gaps, and a plain drop area with no dashed border. Seed figures differ from the mockup's made-up ones, which is expected. `npm test` passes.
 
 ## Tests
