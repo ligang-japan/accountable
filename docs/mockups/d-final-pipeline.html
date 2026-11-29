@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup D · Final direction · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/mockup.css">
+<style>
+  /* Frame: from mockup B */
+  .topbar { background: var(--panel); height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 40px; box-shadow: 0 1px 2px rgba(7,59,76,.05); }
+  .brand { font: 700 19px var(--sans); display: flex; align-items: center; gap: 10px; margin-right: 18px; }
+  .brand i { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: var(--sea-green); display: grid; place-items: center; font: 700 15px var(--sans); font-style: normal; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 8px 14px; border-radius: 999px; font-weight: 500; color: var(--ink-muted); display: flex; align-items: center; gap: 8px; }
+  .tab.on { background: var(--sea-green); color: var(--ink); font-weight: 600; }
+  .topbar .search { margin-left: auto; box-shadow: none; background: var(--bg); }
+
+  main { padding: 28px 40px 48px; }
+  .hero { background: var(--ink); color: var(--sea-mist); border-radius: 16px; padding: 22px 28px 24px; margin-bottom: 22px; }
+  .hero .r1 { display: flex; align-items: flex-end; gap: 44px; }
+  .hero h1 { font: 600 28px/1 var(--sans); color: #fff; margin: 0; }
+  .hero .tag { font: 18px var(--serif); color: rgba(205,216,219,.75); margin: 0 auto 0 14px; }
+  .hero .l { font: 500 12px var(--sans); color: rgba(205,216,219,.7); }
+  .hero .v { font: 600 22px var(--mono); color: #fff; margin-top: 2px; }
+  .hero .v.late { color: #F7839F; }
+  .spread { display: flex; gap: 4px; margin-top: 22px; }
+  .spread > div { min-width: 0; }
+  .spread .bar { height: 12px; border-radius: 4px; }
+  .spread .cap { font: 500 11px var(--mono); color: rgba(205,216,219,.75); margin-top: 7px; white-space: nowrap; }
+  .spread .cap b { color: #fff; font-family: var(--sans); font-weight: 600; margin-right: 6px; }
+
+  /* Board: from mockup C */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, .78fr)); gap: 14px; align-items: start; }
+  .col { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 12px 12px; }
+  .col.closed { background: rgba(255,255,255,.55); box-shadow: none; }
+  .ch { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+  .ch .nm { font: 600 15px var(--sans); }
+  .ch .n { font: 500 12px var(--mono); color: var(--ink-faint); }
+  .ch .plus { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); color: var(--ink); }
+  .cf { padding: 10px 4px 12px; }
+  .cf .v { font: 600 18px var(--mono); }
+  .cf .e { font: 500 12px var(--mono); color: var(--ink-muted); }
+  .cf .track { height: 6px; border-radius: 999px; margin-top: 8px; position: relative; overflow: hidden; }
+  .cf .track i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+
+  .deal { background: var(--bg); border-radius: 10px; padding: 11px 12px; display: grid; grid-template-columns: 1fr 38px; gap: 2px 10px; margin-top: 8px; }
+  .deal .tt { font: 600 13.5px/1.3 var(--sans); }
+  .deal .org { font-size: 12px; color: var(--ink-muted); }
+  .deal .ring { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+  .deal .ft { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .deal .val { font: 600 14px var(--mono); }
+  .deal .dt { font: 500 12px var(--mono); color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+  .deal.late { background: var(--raspberry-soft); }
+  .deal.late .dt { color: var(--raspberry-text); font-weight: 600; }
+
+  .drop { margin-top: 8px; border-radius: 10px; background: var(--bg); color: var(--ink-muted); font: 500 12px var(--sans); text-align: center; padding: 14px 10px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 4px; font-size: 12.5px; }
+  .row + .row { box-shadow: inset 0 1px 0 var(--line); }
+  .row > div:first-child { min-width: 0; }
+  .row > div:last-child { flex: none; }
+  .row .tt { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .org { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .val { font: 600 12px var(--mono); text-align: right; }
+  .row .dt { font: 11px var(--mono); color: var(--ink-faint); text-align: right; white-space: nowrap; }
+  .more { font: 600 12px var(--sans); color: var(--cerulean-text); padding: 8px 4px 0; display: block; }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="main"></main>
+<script src="shared/data.js"></script>
+<script>
+const nav = [['dashboard', 'Dashboard'], ['building', 'Organizations'], ['users', 'Contacts'], ['deal', 'Deals'], ['kanban', 'Pipeline']];
+document.getElementById('top').innerHTML = `<div class="brand"><i>A</i>Accountable</div><nav class="tabs">` +
+  nav.map(([ic, l], i) => `<a class="tab ${i === 4 ? 'on' : ''}">${icon(ic, 16)}${l}</a>`).join('') +
+  `</nav><span class="search">${icon('search')}Search deals</span><button class="btn primary">${icon('plus')}Add deal</button>`;
+
+const openValue = sum(OPEN, x => x.value), openExp = sum(OPEN, x => x.expected);
+
+const ring = (p, color) => {
+  const r = 15, c = 2 * Math.PI * r;
+  return `<svg class="ring" width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="${r}" fill="#fff" stroke="rgba(7,59,76,.1)" stroke-width="4"/>
+    <circle cx="19" cy="19" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 19 19)"/>
+    <text x="19" y="22.5" text-anchor="middle" style="font:600 9.5px 'JetBrains Mono';fill:#073B4C">${p}%</text></svg>`;
+};
+const card = (x, s) => `<div class="deal ${x.late ? 'late' : ''}">
+  <div class="tt">${x.title}</div>${ring(x.p, s.hex)}<div class="org">${x.org}</div>
+  <div class="ft"><span class="val">${money(x.value)}</span><span class="dt">${x.late ? '<span class="pill late">Late</span>' : ''}${dayMonYear(x.close)}</span></div>
+</div>`;
+const row = x => `<div class="row"><div><div class="tt">${x.title}</div><div class="org">${x.org}</div></div><div><div class="val">${short(x.value)}</div><div class="dt">${dayMon(x.close)}</div></div></div>`;
+
+const cols = STAGES.map(s => {
+  const ds = dealsIn(s.key), v = sum(ds, x => x.value), e = sum(ds, x => x.expected);
+  if (!s.open) {
+    return `<section class="col closed">
+      <div class="ch"><span class="dot" style="background:${s.fill};width:10px;height:10px"></span><span class="nm">${s.key}</span><span class="n">${ds.length}</span><a class="plus" title="Add deal">${icon('plus', 15)}</a></div>
+      <div class="cf"><div class="v">${money(v)}</div><div class="e">last 12 months</div></div>
+      <div class="drop">Drop a deal here to mark it ${s.key.toLowerCase()}</div>
+      <div style="margin-top:8px">${ds.slice(0, 5).map(row).join('')}</div>
+      <a class="more">Show all ${ds.length}</a>
+    </section>`;
+  }
+  return `<section class="col">
+    <div class="ch"><span class="dot" style="background:${s.fill};width:10px;height:10px"></span><span class="nm">${s.key}</span><span class="n">${ds.length}</span><a class="plus" title="Add deal">${icon('plus', 15)}</a></div>
+    <div class="cf"><div class="v">${money(v)}</div><div class="e">${money(e)} expected</div>
+      <div class="track" style="background:${s.soft}"><i style="width:${100 * e / v}%;background:${s.fill}"></i></div></div>
+    ${ds.map(x => card(x, s)).join('')}
+  </section>`;
+}).join('');
+
+const openStages = STAGES.filter(s => s.open);
+document.getElementById('main').innerHTML = `
+  <section class="hero">
+    <div class="r1">
+      <h1>Pipeline</h1><span class="tag">Drag a deal to move it on.</span>
+      <div><div class="l">Open value</div><div class="v">${money(openValue)}</div></div>
+      <div><div class="l">Expected revenue</div><div class="v">${money(openExp)}</div></div>
+      <div><div class="l">Open deals</div><div class="v">${OPEN.length}</div></div>
+      <div><div class="l">Running late</div><div class="v late">${OPEN.filter(x => x.late).length}</div></div>
+    </div>
+    <div class="spread">${openStages.map(s => { const v = sum(dealsIn(s.key), x => x.value); return `<div style="flex:${v}"><div class="bar" style="background:${s.fill}"></div><div class="cap"><b>${s.key}</b>${short(v)}</div></div>`; }).join('')}</div>
+  </section>
+  <div class="board">${cols}</div>`;
+</script>
+</body>
+</html>

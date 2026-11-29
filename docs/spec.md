@@ -2,11 +2,21 @@
 
 This spec turns `docs/intent.md` into requirements and a design. Where the intent leaves a choice open, this spec makes it and says so. The intent wins if the two ever disagree.
 
+## Design direction (decided 29 Nov 2026)
+
+Three mockups were compared in `docs/mockups/` (A Ledger, B Midnight band, C Today first). The chosen direction is **mockup D** (`docs/mockups/d-final-dashboard.html` and `d-final-pipeline.html`, with screenshots beside them):
+
+- **Mockup B overall**: top navigation, one Midnight panel at the top of each page, the dashboard layout, and its won-and-lost bar chart, follow-ups and recent activity.
+- **Mockup C's pipeline board**: white columns with a "+" in each header, a probability ring on each card, late cards tinted Raspberry, and narrower Won and Lost columns with a drop area and compact rows.
+- **A new top-down funnel** in place of the funnels in A, B and C: stage-colored segments stacked from wide to narrow, with curved sides and an open top, so it reads as a real funnel.
+
+D's screenshots are the visual reference for the build. Where they and the text below differ, the text wins.
+
 ## Concerns
 
 These need a decision or at least a nod before building starts. Each has a recommendation, and the rest of the spec assumes it.
 
-1. **Six stages, five brand colors.** The brand gives five colors in a fixed order, and the pipeline has six stages. *Recommendation:* the four open stages take the brand order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean), Won is Midnight, Lost is a neutral grey (`#8FA3AA`). Raspberry is kept for "late" and "overdue" so it always means "look at this".
+1. **Six stages, five brand colors.** The brand gives five colors in a fixed order, and the pipeline has six stages. *Decided, as shown in mockup D:* the four open stages take the brand order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean), Won is Midnight, Lost is a neutral grey (`#8FA3AA`). Raspberry is kept for "late" and "overdue" so it always means "look at this".
 2. **Brand colors that fail contrast.** On white, Sea Green (1.9:1), Marigold (1.6:1) and Coral (2.4:1) can't carry text, as the brand says. Cerulean (4.0:1) and Raspberry (3.6:1) with white text also fall short of the 4.5:1 needed for small text. *Recommendation:* use the bright colors only for fills, bars and dots; use darkened text variants (below, all 4.7:1 or better on the page background); put white text on Cerulean or Raspberry only at 14px bold or larger.
 3. **Fonts and "no internet".** Google Fonts are loaded from the internet, but the app must work offline. *Recommendation:* bundle the three fonts with the app through the `@fontsource` npm packages.
 4. **"One command" still needs a first install.** `npm run dev` needs Node.js and uv on the machine, and the first run needs the internet to download packages. *Recommendation:* `STATUS.md` lists the two prerequisites plainly; `npm run dev` runs `npm install` and `uv sync` itself if they haven't been run, so a non-technical user types one command. After that, no internet is needed.
@@ -93,23 +103,25 @@ Numbered so tests and reviews can refer to them. "Must" is required for the MVP.
 
 ### R7 Pipeline board
 
-- R7.1 Six columns, one per stage, in order. Each card shows the deal name, organization, value, probability, close date, and a Late tag when late.
+- R7.1 Six columns, one per stage, in order. Each card in an open stage shows the deal name, organization, value, close date, and its probability as a small ring in the stage color. A late card has a Raspberry-tinted background and a "Late" tag beside its close date.
+- R7.1a Won and Lost are narrower columns. Each shows its total value, a "Drop a deal here to mark it won/lost" area, and its 5 most recent deals as compact rows (name, organization, short value, close date). "Show all" expands the column to every deal. A deal can be dropped anywhere in them and keeps its place, as in R7.2.
 - R7.2 Dragging a card to another column changes its stage (R3 applies). Dragging within or across columns sets its place; the card stays exactly where dropped, including after a refresh.
 - R7.3 The move shows at once (optimistic update) and is saved in the background; if saving fails, the card goes back and a message says the move wasn't saved.
-- R7.4 The board header shows the total value and expected revenue of open deals; each column header shows its deal count, total value and expected revenue. These update as soon as a card moves.
-- R7.5 Each column has "Add deal", which opens the deal form with that stage set.
+- R7.4 The page opens with a Midnight panel showing the open value, expected revenue, number of open deals and number running late, above a bar split by the open value in each stage. Each open column header shows its deal count, total value, expected revenue and a thin bar of expected against total value. All of these update as soon as a card moves.
+- R7.5 Each column header has a "+" button (labelled "Add deal" for screen readers) that opens the deal form with that stage set.
 - R7.6 Clicking a card opens the deal's page.
 - R7.7 Drag and drop also works with the keyboard (pick up with Space, move with arrows, drop with Space).
 
 ### R8 Dashboard
 
-- R8.1 Headline figures: revenue won this month, deals won this month, open pipeline value, expected revenue of the open pipeline, and overdue follow-ups. Each month figure shows the change from last month.
-- R8.2 **Line chart:** revenue won per month, last 12 months ending with the current month, by close date.
-- R8.3 **Bar chart:** deals won and lost per month over the same 12 months, as side-by-side bars.
-- R8.4 **Pipeline visual:** a funnel of the four open stages and Won, showing the value that reached each stage (concern 5) and the conversion rate between stages.
-- R8.5 **Open pipeline by stage:** a horizontal stacked bar of open value per stage, with expected revenue beside it.
-- R8.6 **Recent activity:** the latest 10 activities and stage changes across everything, each linking to its record.
-- R8.7 **Follow-ups:** follow-ups not done, grouped Overdue, Today, Next 7 days, with a "Done" checkbox on each. Later follow-ups are counted with a link to see them all.
+- R8.1 **Headline figures.** The Midnight panel at the top shows revenue won over the last 12 months, revenue won this month and deals won this month; each month figure shows the change from last month. Below it, three tiles show the open pipeline value (with deal count and number late), the expected revenue of the open pipeline, and overdue follow-ups (with counts due today and in the next 7 days).
+- R8.1a **Greeting.** The Midnight panel opens with a short line in Instrument Serif: "Good morning", "Good afternoon" or "Good evening", plus one plain fact chosen by a simple rule. If this month has the most revenue won of the 12, it says so ("November is your best month this year."). Otherwise it gives the date.
+- R8.2 **Line chart**, in the Midnight panel: revenue won per month, last 12 months ending with the current month, by close date. A Revenue / Deals toggle switches it to the number of deals won per month.
+- R8.3 **Bar chart:** value won and value lost per month over the same 12 months, as side-by-side bars (Sea Green and grey), with the 12-month totals in the legend.
+- R8.4 **Pipeline visual: a top-down funnel.** Five stage-colored segments (New, Qualified, Proposal, Negotiation, Won) stacked from wide to narrow, each as wide as the value that reached that stage (concern 5). The sides are gently curved, the top is drawn as an open rim, and the Won segment tapers to a spout. Each segment shows its value inside and its stage name to the left; between segments, a chip on the right shows the share that moved on ("90% moved on"). The panel heading also gives the share of entered value that was won.
+- R8.5 **Open pipeline by stage:** inside the open pipeline tile, a bar split by the open value in each stage, labelled with each stage and its value.
+- R8.6 **Recent activity:** the latest 10 activities and stage changes across everything, as a two-column timeline, each linking to its record. Stage changes have a Midnight marker.
+- R8.7 **Follow-ups:** follow-ups not done, in three columns: Overdue (tinted Raspberry), Today and Next 7 days, with a checkbox on each to mark it done. Next 7 days shows up to 4; "All follow-ups" opens the full list, including later ones.
 - R8.8 Every figure is computed from the data on each load, so a deal marked Won or a new follow-up shows the next time the dashboard is opened, with no stale cache.
 - R8.9 Months with no data show as zero, not as gaps.
 
@@ -246,24 +258,31 @@ Fills carry Midnight text (Sea Green, Marigold, Coral) or white text at 14px bol
 
 - Instrument Sans for everything: page titles 28px semibold, section titles 18px semibold, body 14px, table text 14px, labels 12px medium.
 - JetBrains Mono for money, percentages, dates in tables and counts, with tabular figures so columns line up.
-- Instrument Serif only for the dashboard greeting line (e.g. "Saturday, 28 November") and empty-state lines.
+- Instrument Serif only for the dashboard greeting (R8.1a), the one-line hint beside the Pipeline title ("Drag a deal to move it on."), and empty-state lines.
 
-**Layout**
+**Layout** (mockup D)
 
-- A fixed left sidebar on `--panel` with the wordmark "Accountable" and the five sections with Lucide icons; the current section has a Sea Green pill behind its icon. No borders between sidebar and page.
-- Each page has a title row (title, search, primary action on the right) and content in panels on `--bg`, 24px gutters.
+- A white top bar, 64px high: the wordmark "Accountable" with a Midnight "A" tile, the five sections as tabs with Lucide icons (the current one is a Sea Green pill with Midnight text), a search box, and a primary "Add deal" button on the right. No line under the bar, only a faint shadow.
+- Content sits on `--bg` with 40px side margins and 20px gutters between panels.
+- **One Midnight panel per page**, at the top, rounded 16px: the revenue panel on the dashboard and the summary panel on the pipeline. Text on it is white or Sea Mist; Sea Green is used as is, and Raspberry is lightened to `#F7839F` for small text. Other pages start with a plain title row (title, search, primary action). The app stays light mode; this is the only dark surface.
 - Primary buttons: Sea Green with Midnight text. Secondary: white with Midnight text and a soft shadow. Delete: Raspberry with white bold text.
 - Stage tags are small rounded pills in the stage color (concern 1); status tags use Cerulean for Lead, Marigold for Qualified, Sea Green for Customer.
-- "Late" and "Overdue" are Raspberry pills. A late pipeline card also gets a Raspberry dot on its close date; no edge borders on cards.
+- "Late" and "Overdue" are Raspberry pills. A late pipeline card has a pale Raspberry background (`--raspberry-soft`) and Raspberry text on its close date; no edge borders on cards.
 
-**Dashboard layout** (12-column grid)
+**Dashboard layout** (see `docs/mockups/d-final-dashboard.png`)
 
-1. Row 1: five headline tiles (R8.1), each a large mono figure, a label and a small change indicator.
-2. Row 2: revenue line chart (8 columns), Sea Green line with a light Sea Green area beneath (the one gradient on the page); funnel (4 columns), stage-colored bands narrowing down to Won.
-3. Row 3: won-vs-lost bar chart (6 columns), Sea Green and neutral grey bars; open pipeline by stage (6 columns).
-4. Row 4: follow-ups (6 columns), recent activity (6 columns).
+1. Midnight panel: greeting, 12-month revenue total and this month's figures on the left (about 300px); the revenue line chart on the right, a Sea Green line with a Sea Green area fading out beneath (the one gradient on the page), Midnight-filled dots and the Revenue / Deals toggle.
+2. Three tiles in the proportions 1.7 : 1 : 1. Open pipeline with its stage split, expected revenue, then overdue follow-ups. Each has a rounded square icon on the left; the overdue icon is solid Raspberry.
+3. Two equal panels: the top-down funnel, and the won-and-lost value bar chart.
+4. Follow-ups, full width, three columns.
+5. Recent activity, full width, two-column timeline.
 
-Charts use Instrument Sans for labels, JetBrains Mono for axis figures, light gridlines in Midnight at 8%, and tooltips on white panels with exact amounts.
+**Pipeline layout** (see `docs/mockups/d-final-pipeline.png`)
+
+1. Midnight panel: title, hint, the four totals on the right, and the open-value split bar under them.
+2. The board: four open columns of equal width, then Won and Lost at about 0.8 of that width. Open columns are white panels with cards on the `--bg` tint inside; Won and Lost are translucent white with no shadow, so they read as closed.
+
+Charts use Instrument Sans for labels, JetBrains Mono for axis figures, light gridlines in Midnight at 8% (Sea Mist at 12% on the Midnight panel), and tooltips on white panels with exact amounts. The funnel is drawn as SVG by the app; Recharts' own funnel can't draw the curved sides and rim.
 
 **Tone**
 
@@ -294,7 +313,7 @@ Passing tests isn't the finish line. Before the MVP is called done, someone uses
 
 ### Build order
 
-1. Scaffolding: root `package.json`, workspace, `pyproject.toml`, `npm run dev`, health check, Vite proxy, fonts and tokens, sidebar shell.
+1. Scaffolding: root `package.json`, workspace, `pyproject.toml`, `npm run dev`, health check, Vite proxy, fonts and tokens, top bar shell.
 2. Database, seed and `npm run seed`.
 3. Organizations, Contacts and Deals: API, tables, forms, delete dialogs.
 4. Activities, timelines and record pages.

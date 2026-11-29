@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B · Midnight band · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/mockup.css">
+<style>
+  .topbar { background: var(--panel); height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 40px; box-shadow: 0 1px 2px rgba(7,59,76,.05); }
+  .brand { font: 700 19px var(--sans); display: flex; align-items: center; gap: 10px; margin-right: 18px; }
+  .brand i { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: var(--sea-green); display: grid; place-items: center; font: 700 15px var(--sans); font-style: normal; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 8px 14px; border-radius: 999px; font-weight: 500; color: var(--ink-muted); display: flex; align-items: center; gap: 8px; }
+  .tab.on { background: var(--sea-green); color: var(--ink); font-weight: 600; }
+  .topbar .search { margin-left: auto; box-shadow: none; background: var(--bg); }
+
+  main { padding: 28px 40px 48px; }
+  .hero { background: var(--ink); color: var(--sea-mist); border-radius: 16px; padding: 22px 28px 24px; margin-bottom: 22px; }
+  .hero .r1 { display: flex; align-items: flex-end; gap: 44px; }
+  .hero h1 { font: 600 28px/1 var(--sans); color: #fff; margin: 0 auto 0 0; }
+  .hero .l { font: 500 12px var(--sans); color: rgba(205,216,219,.7); }
+  .hero .v { font: 600 22px var(--mono); color: #fff; margin-top: 2px; }
+  .hero .v.late { color: #F7839F; }
+  .spread { display: flex; gap: 4px; margin-top: 22px; }
+  .spread > div { min-width: 0; }
+  .spread .bar { height: 12px; border-radius: 4px; }
+  .spread .cap { font: 500 11px var(--mono); color: rgba(205,216,219,.75); margin-top: 7px; white-space: nowrap; }
+  .spread .cap b { color: #fff; font-family: var(--sans); font-weight: 600; margin-right: 6px; }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, .82fr)); gap: 16px; align-items: start; }
+  .colhead { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; margin-bottom: 6px; }
+  .colhead .nm { font: 700 13px var(--sans); }
+  .colhead .n { font: 600 11px var(--mono); background: rgba(255,255,255,.7); color: var(--ink); border-radius: 999px; padding: 2px 8px; }
+  .colfig { display: flex; justify-content: space-between; font: 500 12px var(--mono); padding: 4px 12px 12px; color: var(--ink-muted); }
+  .colfig b { color: var(--ink); font-weight: 600; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+
+  .deal { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 13px 14px 12px; }
+  .deal .tt { font: 600 14px/1.3 var(--sans); }
+  .deal .org { font-size: 12px; color: var(--ink-muted); margin-top: 1px; }
+  .deal .mid { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .deal .val { font: 600 15px var(--mono); }
+  .deal .exp { font: 500 11px var(--mono); color: var(--ink-muted); }
+  .meter { height: 5px; border-radius: 999px; background: var(--bg); margin: 8px 0 10px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 999px; }
+  .deal .foot { display: flex; justify-content: space-between; align-items: center; font: 500 12px var(--mono); color: var(--ink-muted); }
+  .deal .foot .who { font: 500 12px var(--sans); display: flex; align-items: center; gap: 6px; }
+  .av { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; font: 700 9px var(--sans); background: var(--bg); color: var(--ink); }
+  .latebox { margin-top: 10px; background: var(--raspberry-soft); color: var(--raspberry-text); border-radius: 8px; padding: 5px 9px; font: 600 12px var(--sans); display: flex; justify-content: space-between; }
+  .latebox span { font-family: var(--mono); font-weight: 500; }
+
+  .mini { background: var(--panel); border-radius: 10px; box-shadow: var(--shadow); padding: 9px 12px; display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; }
+  .mini .tt { font: 600 13px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .org { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .val { font: 600 12.5px var(--mono); text-align: right; }
+  .mini .dt { font: 11px var(--mono); color: var(--ink-faint); text-align: right; }
+  .more { font: 600 12px var(--sans); color: var(--cerulean-text); text-align: center; padding: 4px 0; }
+  .add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 10px; background: rgba(7,59,76,.05); color: var(--ink-muted); font: 600 13px var(--sans); }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="main"></main>
+<script src="shared/data.js"></script>
+<script>
+const nav = [['dashboard', 'Dashboard'], ['building', 'Organizations'], ['users', 'Contacts'], ['deal', 'Deals'], ['kanban', 'Pipeline']];
+document.getElementById('top').innerHTML = `<div class="brand"><i>A</i>Accountable</div><nav class="tabs">` +
+  nav.map(([ic, l], i) => `<a class="tab ${i === 4 ? 'on' : ''}">${icon(ic, 16)}${l}</a>`).join('') +
+  `</nav><span class="search">${icon('search')}Search deals</span><button class="btn primary">${icon('plus')}Add deal</button>`;
+
+const openValue = sum(OPEN, x => x.value), openExp = sum(OPEN, x => x.expected);
+const daysLate = iso => Math.round((new Date(TODAY) - new Date(iso)) / 864e5);
+const initials = n => n ? n.split(' ').map(p => p[0]).join('') : '–';
+
+const card = (x, s) => `<div class="deal">
+  <div class="tt">${x.title}</div><div class="org">${x.org}</div>
+  <div class="mid"><span class="val">${money(x.value)}</span><span class="exp">${money(x.expected)} exp.</span></div>
+  <div class="meter"><i style="width:${x.p}%;background:${s.fill}"></i></div>
+  <div class="foot"><span class="who"><span class="av">${initials(x.contact)}</span>${x.contact || 'No contact'}</span><span>${x.p}%</span></div>
+  ${x.late ? `<div class="latebox">Late<span>${daysLate(x.close)} days · ${dayMon(x.close)}</span></div>` : `<div class="foot" style="margin-top:6px"><span>${icon('calendar', 12, 'style="vertical-align:-2px"')} ${dayMonYear(x.close)}</span></div>`}
+</div>`;
+const mini = x => `<div class="mini"><span class="tt">${x.title}</span><span class="val">${short(x.value)}</span><span class="org">${x.org}</span><span class="dt">${dayMon(x.close)}</span></div>`;
+
+const cols = STAGES.map(s => {
+  const ds = dealsIn(s.key), v = sum(ds, x => x.value), e = sum(ds, x => x.expected);
+  const body = s.open ? ds.map(x => card(x, s)).join('') :
+    ds.slice(0, 7).map(mini).join('') + (ds.length > 7 ? `<div class="more">${ds.length - 7} more</div>` : '');
+  const onDark = s.key === 'Won' || s.key === 'Negotiation';
+  return `<section>
+    <div class="colhead" style="background:${s.fill};color:${onDark ? '#fff' : 'var(--ink)'}"><span class="nm">${s.key}</span><span class="n">${ds.length}</span></div>
+    <div class="colfig"><b>${money(v)}</b>${s.open ? `<span>${money(e)} exp.</span>` : ''}</div>
+    <div class="stack">${body}<a class="add">${icon('plus', 14)}Add deal</a></div>
+  </section>`;
+}).join('');
+
+const openStages = STAGES.filter(s => s.open);
+document.getElementById('main').innerHTML = `
+  <section class="hero">
+    <div class="r1">
+      <h1>Pipeline</h1>
+      <div><div class="l">Open value</div><div class="v">${money(openValue)}</div></div>
+      <div><div class="l">Expected revenue</div><div class="v">${money(openExp)}</div></div>
+      <div><div class="l">Open deals</div><div class="v">${OPEN.length}</div></div>
+      <div><div class="l">Running late</div><div class="v late">${OPEN.filter(x => x.late).length}</div></div>
+    </div>
+    <div class="spread">${openStages.map(s => { const v = sum(dealsIn(s.key), x => x.value); return `<div style="flex:${v}"><div class="bar" style="background:${s.fill}"></div><div class="cap"><b>${s.key}</b>${short(v)}</div></div>`; }).join('')}</div>
+  </section>
+  <div class="board">${cols}</div>`;
+</script>
+</body>
+</html>
