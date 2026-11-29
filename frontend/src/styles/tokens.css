@@ -1,0 +1,25 @@
+/* Brand tokens (docs/spec.md, Look and feel). */
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: rgba(7, 59, 76, .76);  /* 4.5:1 or better on the page background and tints */
+  --ink-faint: rgba(7, 59, 76, .7);
+  --line: rgba(7, 59, 76, .08);
+  --sea-mist: #CDD8DB;
+
+  --sea-green: #06D6A0;  --sea-green-text: #037A5C;  --sea-green-soft: #DDF8EF;
+  --marigold: #FFC145;   --marigold-text: #946200;   --marigold-soft: #FFF2D6;
+  --coral: #F78C6B;      --coral-text: #B4471F;      --coral-soft: #FDE6DE;
+  --cerulean: #118AB2;   --cerulean-text: #0B6E8F;   --cerulean-soft: #DCEEF4;
+  --raspberry: #EF476F;  --raspberry-text: #BF2449;  --raspberry-soft: #FDE3E9;
+  --raspberry-on-dark: #F7839F;
+  --neutral: #8FA3AA;    --neutral-soft: #E4EAEC;
+
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, .06), 0 4px 16px rgba(7, 59, 76, .06);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
