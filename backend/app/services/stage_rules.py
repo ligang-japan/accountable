@@ -43,7 +43,8 @@ def plan_update(before: Mapping, changes: dict, today: date) -> tuple[dict, tupl
     Returns the values and, when the stage changed, (old stage, new stage).
 
     - R3.3: a stage change sets the new stage's usual probability. A probability
-      typed by hand in the same edit (different from the old one) is kept.
+      sent in the same edit was typed by hand, so it is kept (the form only sends
+      one with a stage change when the person typed it).
     - R3.5 / concern 9: moving to Won or Lost sets the close date to today unless
       the same edit set a close date by hand.
     - R3.6: moving back to an open stage keeps the close date.
@@ -59,8 +60,7 @@ def plan_update(before: Mapping, changes: dict, today: date) -> tuple[dict, tupl
             values["probability"] = USUAL_PROBABILITY[old_stage]
         return values, None
 
-    typed = values.get("probability")
-    if typed is None or typed == before["probability"]:
+    if values.get("probability") is None:
         values["probability"] = USUAL_PROBABILITY[new_stage]
 
     if new_stage in CLOSED_STAGES:

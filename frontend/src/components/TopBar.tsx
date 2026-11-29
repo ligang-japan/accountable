@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Building2, DollarSign, LayoutGrid, Plus, Users, Columns3 } from 'lucide-react';
+import { Building2, DollarSign, LayoutGrid, Plus, Users, Kanban } from 'lucide-react';
 import GlobalSearch from './GlobalSearch';
 
 const TABS = [
@@ -7,7 +7,7 @@ const TABS = [
   { to: '/organizations', label: 'Organizations', icon: Building2 },
   { to: '/contacts', label: 'Contacts', icon: Users },
   { to: '/deals', label: 'Deals', icon: DollarSign },
-  { to: '/pipeline', label: 'Pipeline', icon: Columns3 },
+  { to: '/pipeline', label: 'Pipeline', icon: Kanban },
 ];
 
 export default function TopBar({ onAddDeal }: { onAddDeal: () => void }) {

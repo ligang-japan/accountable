@@ -37,7 +37,7 @@ export default function ClosedColumn({
         <div className="col-expected">total value</div>
       </div>
       <SortableContext id={stage} items={shown.map((d) => d.id)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={`col-cards${isOver ? ' over' : ''}`}>
+        <div ref={setNodeRef} className={`col-cards compact${isOver ? ' over' : ''}`}>
           <div className={`drop-area${isOver ? ' over' : ''}`}>Drop a deal here to mark it {stage.toLowerCase()}</div>
           {shown.map((d) => (
             <DealCard key={d.id} deal={d} compact />

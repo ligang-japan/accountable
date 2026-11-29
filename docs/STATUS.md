@@ -40,14 +40,17 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 - 2026-11-29: **Phase 5, pipeline board.** `POST /deals/{id}/move` with float positions and renumbering; dnd-kit board with drag overlay, drops anywhere in a column, keyboard drag (Space, arrows, Space) with spoken announcements; optimistic update with rollback and a message; instant totals; "+" per column; compact Won and Lost columns with "Show all".
 - 2026-11-29: **Phase 6, dashboard.** All figures from one `/api/dashboard` call, computed on each load; Midnight panel with greeting, 12-month total, this month's figures and the Revenue / Deals line chart; three tiles; hand-drawn top-down funnel from stage history; won-and-lost bars; follow-ups with mark done and "All follow-ups"; recent activity.
 - 2026-11-29: **Phase 7, end-to-end tests, checks and walkthrough.** Playwright specs for every success criterion; contrast check and fixes; 1024px check and fixes; clean-copy run of `npm run dev`; walkthrough in Chrome (below).
+- 2026-11-30: Added a Testing section to `AGENTS.md` (`npm test` runs all three suites and fails if any fails). Ran it: all passing.
+- 2026-11-30: Fixed the review findings (`docs/REVIEW.md`): a probability typed with a stage change is kept even when it equals the old one; the API refuses requests for any host but this computer (DNS rebinding); `.mcp.json` pins `@playwright/mcp`; removed a stray `course/for_agents/temp.txt`; AGENTS.md points to the brand skill and the review policy.
+- 2026-11-30: Compared the dashboard and pipeline with mockup D at 1440px in Chrome through Playwright and fixed what differed: dashboard content width (1360px, as in the mockup), Pipeline icon (Lucide `Kanban`, in the nav and the Open pipeline tile), roomier nav tabs on wide screens, a smaller pipeline header title and figures, Won/Lost rows without gaps, and a plain drop area with no dashed border. Seed figures differ from the mockup's made-up ones, which is expected. `npm test` passes.
 
 ## Tests
 
-`npm test` on 29 Nov 2026: **95 pytest, 73 Vitest and 42 Playwright tests, all passing.**
+`npm test` on 30 Nov 2026: **98 pytest, 74 Vitest and 42 Playwright tests, all passing.** Checked that a failing test makes `npm test` exit with code 1.
 
 | Suite | Files |
 | --- | --- |
-| Backend (`backend/tests/`) | `test_validation`, `test_stage_rules`, `test_deletes`, `test_activities`, `test_timelines`, `test_positions`, `test_dashboard`, `test_lists`, `test_seed`, `test_startup`, `test_health` |
+| Backend (`backend/tests/`) | `test_validation`, `test_stage_rules`, `test_deletes`, `test_activities`, `test_timelines`, `test_positions`, `test_dashboard`, `test_lists`, `test_seed`, `test_startup`, `test_health`, `test_hosts` |
 | Frontend (next to the code) | `money`, `dates`, `boardTotals`, `validation`, `DataTable`, `ConfirmDialog`, `DealForm`, `Funnel`, `Timeline` |
 | End to end (`e2e/`) | `start`, `organizations`, `contacts`, `deals`, `persistence`, `pipeline`, `activities`, `dashboard`. Every test fails on any browser console error. |
 
@@ -82,7 +85,7 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 Where the spec left room, or where building showed something it didn't say:
 
 - **Contrast.** Two of the spec's "text" colors fell below 4.5:1 in places they're used: Cerulean text on the page background (4.4:1) and Raspberry text on its pale tint (4.45:1). They are darkened slightly to `#0B6E8F` and `#BF2449`. Muted text is Midnight at 76% (the spec's 65% gave 4.1:1) and faint text at 70%. The small "Late" and "Overdue" pills use the deeper Raspberry behind white text, since white on the bright Raspberry is 3.6:1 at 12px. The 14px bold Delete button keeps the bright Raspberry, as the spec allows.
-- **Probability in an edit that changes stage.** The form shows the new stage's usual probability. If the person types a different one in the same edit, theirs is kept, the same rule the spec gives for close dates (concern 9).
+- **Probability in an edit that changes stage.** The form shows the new stage's usual probability. If the person types one in the same edit, theirs is kept, even if it equals the old one; the form only sends a probability with a stage change when it was typed. The same rule the spec gives for close dates (concern 9).
 - **A blank probability** restores the stage's usual probability.
 - **Deals added straight into Won or Lost** get today as their close date if none is given.
 - **Contact timelines** show activities on the contact and on deals where they're the main contact, but not those deals' stage changes. The spec lists stage changes for organization timelines only. Easy to change in `services/timelines.py`.

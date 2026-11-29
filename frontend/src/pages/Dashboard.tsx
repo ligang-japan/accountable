@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Clock, Columns3, DollarSign, FileText, Mail, Phone } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Clock, Kanban, DollarSign, FileText, Mail, Phone } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDashboard, useFollowUps, useMarkDone } from '../api/hooks';
@@ -104,7 +104,7 @@ function Tiles({ d }: { d: DashboardData }) {
       <section className="panel tile pipe" aria-label="Open pipeline">
         <div className="tile-row">
           <div className="tile-icon" style={{ background: 'var(--sea-green-soft)', color: 'var(--sea-green-text)' }}>
-            <Columns3 size={22} aria-hidden="true" />
+            <Kanban size={22} aria-hidden="true" />
           </div>
           <div>
             <div className="l">Open pipeline</div>

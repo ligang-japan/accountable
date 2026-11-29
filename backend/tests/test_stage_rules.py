@@ -30,12 +30,18 @@ def test_hand_set_probability_kept_until_stage_changes(api):
     assert api.patch_deal(deal["id"], name="Renamed", value=20_000)["probability"] == 65
     # A form that sends every field back unchanged keeps it too
     assert api.patch_deal(deal["id"], stage="Proposal", probability=65)["probability"] == 65
-    assert api.patch_deal(deal["id"], stage="Negotiation", probability=65)["probability"] == 75
+    assert api.patch_deal(deal["id"], stage="Negotiation")["probability"] == 75
 
 
 def test_probability_typed_in_the_same_edit_as_a_stage_change_is_kept(api):
     deal = api.deal(api.org()["id"], stage="Proposal")
     assert api.patch_deal(deal["id"], stage="Negotiation", probability=80)["probability"] == 80
+
+
+def test_probability_typed_with_a_stage_change_is_kept_even_if_it_equals_the_old_one(api):
+    deal = api.deal(api.org()["id"], stage="Qualified")
+    assert deal["probability"] == 25
+    assert api.patch_deal(deal["id"], stage="Proposal", probability=25)["probability"] == 25
 
 
 def test_clearing_probability_restores_the_usual(api):

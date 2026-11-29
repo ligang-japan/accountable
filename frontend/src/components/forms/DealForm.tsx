@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useContacts, useOrganizations, useSave } from '../../api/hooks';
 import type { Deal } from '../../api/types';
@@ -23,6 +23,8 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
   const orgErrorId = useId();
   const contactErrorId = useId();
   const [formError, setFormError] = useState<string | null>(null);
+  // Whether the probability was typed by hand since the stage last changed.
+  const probabilityTyped = useRef(false);
 
   // Concern 8: required when adding; a deal that already lost its organization may stay without one.
   const organizationRequired = !record || record.organization_id !== null;
@@ -55,7 +57,10 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
     try {
-      await save.mutateAsync({ id: record?.id, body: toDealPayload(values) });
+      const body: Record<string, unknown> = toDealPayload(values);
+      // R3.3: with a stage change, the backend sets the usual probability unless one is typed.
+      if (record && values.stage !== record.stage && !probabilityTyped.current) delete body.probability;
+      await save.mutateAsync({ id: record?.id, body });
       toast('Deal saved.');
       onDone();
     } catch (e) {
@@ -114,7 +119,10 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
               {...p}
               {...register('stage', {
                 // R3.3: a new stage brings its usual probability.
-                onChange: (e) => setValue('probability', String(USUAL_PROBABILITY[e.target.value as Stage])),
+                onChange: (e) => {
+                  setValue('probability', String(USUAL_PROBABILITY[e.target.value as Stage]));
+                  probabilityTyped.current = false;
+                },
               })}
             >
               {STAGES.map((s) => (
@@ -129,7 +137,7 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
       </div>
       <div className="form-row">
         <Field label="Probability (%)" error={errors.probability}>
-          {(p) => <input className="input num" inputMode="numeric" {...p} {...register('probability')} />}
+          {(p) => <input className="input num" inputMode="numeric" {...p} {...register('probability', { onChange: () => { probabilityTyped.current = true; } })} />}
         </Field>
         <Field label={stage === 'Won' || stage === 'Lost' ? 'Close date' : 'Expected close date'} error={errors.close_date}>
           {(p) => <input className="input" type="date" {...p} {...register('close_date')} />}

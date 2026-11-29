@@ -47,6 +47,26 @@ describe('DealForm', () => {
     expect(probability).toHaveValue('75');
   });
 
+  it('with a stage change, sends a probability only when one was typed', async () => {
+    const patchBody = async (typed: string | null) => {
+      const fetchMock = mockApi({ '/api/organizations': [{ id: 1, name: 'Northwind Ltd' }], '/api/contacts': [], '/api/deals/4': deal });
+      const onDone = vi.fn();
+      const view = renderWithProviders(<DealForm record={deal} onDone={onDone} />);
+      await userEvent.selectOptions(screen.getByLabelText('Stage'), 'Negotiation');
+      if (typed !== null) {
+        await userEvent.clear(screen.getByLabelText('Probability (%)'));
+        await userEvent.type(screen.getByLabelText('Probability (%)'), typed);
+      }
+      await userEvent.click(screen.getByRole('button', { name: 'Save deal' }));
+      await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+      view.unmount();
+      const patch = fetchMock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PATCH');
+      return JSON.parse((patch![1] as RequestInit).body as string);
+    };
+    expect(await patchBody(null)).not.toHaveProperty('probability');
+    expect((await patchBody('60')).probability).toBe(60);
+  });
+
   it('starts at the stage it was opened with', () => {
     renderWithProviders(<DealForm defaults={{ stage: 'Qualified' }} onDone={vi.fn()} />);
     expect(screen.getByLabelText('Stage')).toHaveValue('Qualified');
