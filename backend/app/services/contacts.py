@@ -1,9 +1,9 @@
 """Contacts: CRUD, delete impact and delete (R4.3)."""
 
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from ..db import activities, contacts, deals, organizations
-from .common import check_link, count, get_row, not_found
+from .common import check_link, count, get_row, insert_row, not_found
 
 ORG_MISSING = "Choose an organization that exists."
 
@@ -32,13 +32,19 @@ def get_contact(conn: Connection, contact_id: int) -> dict:
 
 def create_contact(conn: Connection, data: dict) -> dict:
     check_link(conn, organizations, data.get("organization_id"), "organization_id", ORG_MISSING)
-    contact_id = conn.execute(insert(contacts).values(**data)).inserted_primary_key[0]
+    contact_id = insert_row(conn, contacts, data)
     return get_contact(conn, contact_id)
 
 
 def update_contact(conn: Connection, contact_id: int, changes: dict) -> dict:
     get_row(conn, contacts, contact_id, "Contact")
-    check_link(conn, organizations, changes.get("organization_id"), "organization_id", ORG_MISSING)
+    check_link(
+        conn,
+        organizations,
+        changes.get("organization_id"),
+        "organization_id",
+        ORG_MISSING,
+    )
     if changes:
         conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes))
     return get_contact(conn, contact_id)

@@ -7,7 +7,15 @@ export type LineMode = 'revenue' | 'deals';
 
 const MIST = 'rgba(205,216,219,.7)';
 
-function TooltipBox({ active, payload, mode }: { active?: boolean; payload?: { payload: MonthFigure }[]; mode: LineMode }) {
+function TooltipBox({
+  active,
+  payload,
+  mode,
+}: {
+  active?: boolean;
+  payload?: { payload: MonthFigure }[];
+  mode: LineMode;
+}) {
   if (!active || !payload?.length) return null;
   const m = payload[0].payload;
   return (

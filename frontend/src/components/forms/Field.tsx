@@ -40,7 +40,11 @@ export function FieldMessage({ error, id }: { error?: { message?: string }; id?:
  * Put the backend's per-field messages under their fields. Returns a message for
  * the top of the form when the error isn't about a field the form shows.
  */
-export function applyServerErrors<T extends FieldValues>(form: UseFormReturn<T>, error: unknown, fields: string[]): string | null {
+export function applyServerErrors<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  error: unknown,
+  fields: string[],
+): string | null {
   if (error instanceof ApiError) {
     let placed = false;
     for (const [field, message] of Object.entries(error.fields)) {
@@ -51,10 +55,18 @@ export function applyServerErrors<T extends FieldValues>(form: UseFormReturn<T>,
     }
     return placed ? null : error.message;
   }
-  return 'Saving didn\'t work. Try again.';
+  return "Saving didn't work. Try again.";
 }
 
-export function FormActions({ onCancel, submitting, label }: { onCancel: () => void; submitting: boolean; label: string }) {
+export function FormActions({
+  onCancel,
+  submitting,
+  label,
+}: {
+  onCancel: () => void;
+  submitting: boolean;
+  label: string;
+}) {
   return (
     <div className="form-actions">
       <button type="button" className="btn" onClick={onCancel}>

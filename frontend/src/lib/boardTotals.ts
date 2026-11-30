@@ -21,7 +21,10 @@ export interface BoardTotals {
 const expectedOf = (d: Pick<Deal, 'value' | 'probability'>) => (d.value * d.probability) / 100;
 
 export function boardTotals(deals: Deal[]): BoardTotals {
-  const columns = Object.fromEntries(STAGES.map((s) => [s, { count: 0, value: 0, expected: 0 }])) as Record<Stage, ColumnTotals>;
+  const columns = Object.fromEntries(STAGES.map((s) => [s, { count: 0, value: 0, expected: 0 }])) as Record<
+    Stage,
+    ColumnTotals
+  >;
   const open = { count: 0, value: 0, expected: 0, late: 0 };
   for (const d of deals) {
     const c = columns[d.stage];
@@ -57,6 +60,14 @@ export interface Move {
   beforeId?: number | null;
 }
 
+/** A position between the cards above and below the drop point, either of which may be missing. */
+function positionBetween(above?: number, below?: number): number {
+  if (above !== undefined && below !== undefined) return (above + below) / 2;
+  if (above !== undefined) return above + 1;
+  if (below !== undefined) return below - 1;
+  return 1;
+}
+
 /**
  * The deals list after a move, as the server will make it: new stage, its usual
  * probability, close date today on Won or Lost, late recomputed, and a position
@@ -68,11 +79,7 @@ export function applyMove(deals: Deal[], move: Move, today: string = todayISO())
   if (!deal) return deals;
   const above = move.afterId != null ? byId.get(move.afterId)?.position : undefined;
   const below = move.beforeId != null ? byId.get(move.beforeId)?.position : undefined;
-  let position: number;
-  if (above !== undefined && below !== undefined) position = (above + below) / 2;
-  else if (above !== undefined) position = above + 1;
-  else if (below !== undefined) position = below - 1;
-  else position = 1;
+  const position = positionBetween(above, below);
 
   const changed = deal.stage !== move.stage;
   const probability = changed ? USUAL_PROBABILITY[move.stage] : deal.probability;

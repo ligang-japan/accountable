@@ -49,7 +49,11 @@ describe('DealForm', () => {
 
   it('with a stage change, sends a probability only when one was typed', async () => {
     const patchBody = async (typed: string | null) => {
-      const fetchMock = mockApi({ '/api/organizations': [{ id: 1, name: 'Northwind Ltd' }], '/api/contacts': [], '/api/deals/4': deal });
+      const fetchMock = mockApi({
+        '/api/organizations': [{ id: 1, name: 'Northwind Ltd' }],
+        '/api/contacts': [],
+        '/api/deals/4': deal,
+      });
       const onDone = vi.fn();
       const view = renderWithProviders(<DealForm record={deal} onDone={onDone} />);
       await userEvent.selectOptions(screen.getByLabelText('Stage'), 'Negotiation');
@@ -74,7 +78,11 @@ describe('DealForm', () => {
   });
 
   it('shows "No organization" for a deal that lost it, and lets it save without one', async () => {
-    const fetchMock = mockApi({ '/api/organizations': [{ id: 1, name: 'Northwind Ltd' }], '/api/contacts': [], '/api/deals/4': deal });
+    const fetchMock = mockApi({
+      '/api/organizations': [{ id: 1, name: 'Northwind Ltd' }],
+      '/api/contacts': [],
+      '/api/deals/4': deal,
+    });
     const onDone = vi.fn();
     renderWithProviders(<DealForm record={deal} onDone={onDone} />);
     expect(screen.getByRole('combobox', { name: 'Organization' })).toHaveAttribute('placeholder', 'No organization');

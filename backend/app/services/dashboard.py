@@ -3,6 +3,7 @@
 from calendar import month_name
 from collections import defaultdict
 from datetime import date
+from typing import TypedDict
 
 from sqlalchemy import Connection, select
 
@@ -10,6 +11,14 @@ from ..constants import FUNNEL_STAGES, OPEN_STAGES, STAGE_CHANGE
 from ..db import activities, deals
 from .stage_rules import expected_revenue, is_late
 from .timelines import follow_ups, recent_activity
+
+
+class MonthTotals(TypedDict):
+    month: str
+    revenue_won: int
+    deals_won: int
+    value_lost: int
+    deals_lost: int
 
 
 def month_keys(today: date, count: int = 12) -> list[str]:
@@ -53,7 +62,7 @@ def funnel(rows, histories: dict[int, list[tuple[str | None, str | None]]]) -> l
 def dashboard(conn: Connection, today: date) -> dict:
     rows = conn.execute(select(deals)).all()
     keys = month_keys(today)
-    per_month = {k: {"month": k, "revenue_won": 0, "deals_won": 0, "value_lost": 0, "deals_lost": 0} for k in keys}
+    per_month = {k: MonthTotals(month=k, revenue_won=0, deals_won=0, value_lost=0, deals_lost=0) for k in keys}
 
     # Deals count in the month of their close date; no close date, no month (concern 10).
     for d in rows:
@@ -86,7 +95,9 @@ def dashboard(conn: Connection, today: date) -> dict:
 
     histories: dict[int, list[tuple[str | None, str | None]]] = defaultdict(list)
     for a in conn.execute(
-        select(activities.c.deal_id, activities.c.from_stage, activities.c.to_stage).where(activities.c.type == STAGE_CHANGE)
+        select(activities.c.deal_id, activities.c.from_stage, activities.c.to_stage).where(
+            activities.c.type == STAGE_CHANGE
+        )
     ):
         histories[a.deal_id].append((a.from_stage, a.to_stage))
     funnel_rows = funnel(rows, histories)

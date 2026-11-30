@@ -24,7 +24,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toasts" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`toast ${t.kind === 'error' ? 'error' : ''}`}>
-            {t.kind === 'error' ? <CircleAlert size={16} aria-hidden="true" /> : <CircleCheck size={16} aria-hidden="true" />}
+            {t.kind === 'error' ? (
+              <CircleAlert size={16} aria-hidden="true" />
+            ) : (
+              <CircleCheck size={16} aria-hidden="true" />
+            )}
             {t.text}
           </div>
         ))}

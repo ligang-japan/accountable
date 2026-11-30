@@ -49,7 +49,11 @@ export default function OrganizationForm({ record, onDone }: { record?: Organiza
       <Field label="Notes" error={errors.notes}>
         {(p) => <textarea className="textarea" {...p} {...register('notes')} />}
       </Field>
-      <FormActions onCancel={onDone} submitting={formState.isSubmitting} label={record ? 'Save organization' : 'Add organization'} />
+      <FormActions
+        onCancel={onDone}
+        submitting={formState.isSubmitting}
+        label={record ? 'Save organization' : 'Add organization'}
+      />
     </form>
   );
 }

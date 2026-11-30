@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useMemo, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useContacts, useOrganizations, useSave } from '../../api/hooks';
 import type { Deal } from '../../api/types';
 import { STAGES, USUAL_PROBABILITY, type Stage } from '../../lib/stages';
@@ -15,7 +15,39 @@ export interface DealDefaults {
   contact_id?: number | null;
 }
 
-export default function DealForm({ record, defaults, onDone }: { record?: Deal; defaults?: DealDefaults; onDone: () => void }) {
+function initialValues(record?: Deal, defaults?: DealDefaults): DealValues {
+  const stage: Stage = record?.stage ?? defaults?.stage ?? 'New';
+  if (record) {
+    return {
+      name: record.name,
+      organization_id: record.organization_id,
+      contact_id: record.contact_id,
+      stage,
+      value: String(record.value),
+      probability: String(record.probability),
+      close_date: record.close_date ?? '',
+    };
+  }
+  return {
+    name: '',
+    organization_id: defaults?.organization_id ?? null,
+    contact_id: defaults?.contact_id ?? null,
+    stage,
+    value: '',
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: '',
+  };
+}
+
+export default function DealForm({
+  record,
+  defaults,
+  onDone,
+}: {
+  record?: Deal;
+  defaults?: DealDefaults;
+  onDone: () => void;
+}) {
   const toast = useToast();
   const save = useSave<Deal>('deals');
   const orgs = useOrganizations();
@@ -28,25 +60,14 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
 
   // Concern 8: required when adding; a deal that already lost its organization may stay without one.
   const organizationRequired = !record || record.organization_id !== null;
-  const startStage: Stage = record?.stage ?? defaults?.stage ?? 'New';
-
   const form = useForm<DealValues>({
     resolver: zodResolver(dealSchema({ organizationRequired })),
-    defaultValues: {
-      name: record?.name ?? '',
-      organization_id: record ? record.organization_id : (defaults?.organization_id ?? null),
-      contact_id: record ? record.contact_id : (defaults?.contact_id ?? null),
-      stage: startStage,
-      value: record ? String(record.value) : '',
-      probability: String(record?.probability ?? USUAL_PROBABILITY[startStage]),
-      close_date: record?.close_date ?? '',
-    },
+    defaultValues: initialValues(record, defaults),
   });
-  const { register, handleSubmit, formState, control, setValue, watch } = form;
+  const { register, handleSubmit, formState, control, setValue } = form;
   const errors = formState.errors;
-  const orgId = watch('organization_id');
-  const contactId = watch('contact_id');
-  const stage = watch('stage');
+  const [orgId, contactId, stage] = useWatch({ control, name: ['organization_id', 'contact_id', 'stage'] });
+  const closed = stage === 'Won' || stage === 'Lost';
 
   const contactOptions = useMemo(() => {
     const all = people.data ?? [];
@@ -54,7 +75,7 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
     return list.map((c) => ({ id: c.id, label: c.name, sub: c.organization_name }));
   }, [people.data, orgId, contactId]);
 
-  const submit = handleSubmit(async (values) => {
+  const saveDeal = async (values: DealValues) => {
     setFormError(null);
     try {
       const body: Record<string, unknown> = toDealPayload(values);
@@ -66,13 +87,23 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
     } catch (e) {
       setFormError(applyServerErrors(form, e, Object.keys(values)));
     }
-  });
+  };
+  // Built at submit time, so the probability ref is only read then.
+  const submit = (e: FormEvent<HTMLFormElement>) => handleSubmit(saveDeal)(e);
 
   return (
     <form className="form" onSubmit={submit} noValidate>
       {formError && <div className="form-error">{formError}</div>}
       <Field label="Name" error={errors.name}>
-        {(p) => <input className="input" autoFocus placeholder="Organization – what you are selling" {...p} {...register('name')} />}
+        {(p) => (
+          <input
+            className="input"
+            autoFocus
+            placeholder="Organization – what you are selling"
+            {...p}
+            {...register('name')}
+          />
+        )}
       </Field>
       <div>
         <Controller
@@ -137,15 +168,26 @@ export default function DealForm({ record, defaults, onDone }: { record?: Deal; 
       </div>
       <div className="form-row">
         <Field label="Probability (%)" error={errors.probability}>
-          {(p) => <input className="input num" inputMode="numeric" {...p} {...register('probability', { onChange: () => { probabilityTyped.current = true; } })} />}
+          {(p) => (
+            <input
+              className="input num"
+              inputMode="numeric"
+              {...p}
+              {...register('probability', {
+                onChange: () => {
+                  probabilityTyped.current = true;
+                },
+              })}
+            />
+          )}
         </Field>
-        <Field label={stage === 'Won' || stage === 'Lost' ? 'Close date' : 'Expected close date'} error={errors.close_date}>
+        <Field label={closed ? 'Close date' : 'Expected close date'} error={errors.close_date}>
           {(p) => <input className="input" type="date" {...p} {...register('close_date')} />}
         </Field>
       </div>
       <p className="hint">
         Usual probability for {stage}: {USUAL_PROBABILITY[stage]}%.
-        {stage === 'Won' || stage === 'Lost' ? ' Moving a deal to Won or Lost sets its close date to today unless you change it here.' : ''}
+        {closed ? ' Moving a deal to Won or Lost sets its close date to today unless you change it here.' : ''}
       </p>
       <FormActions onCancel={onDone} submitting={formState.isSubmitting} label={record ? 'Save deal' : 'Add deal'} />
     </form>

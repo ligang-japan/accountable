@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { keys, useDeals, useRefreshAll } from '../api/hooks';
 import type { Deal } from '../api/types';
@@ -41,14 +41,40 @@ function findStage(cols: Columns, id: UniqueIdentifier): Stage | null {
   return STAGES.find((s) => cols[s].includes(Number(id))) ?? null;
 }
 
-const announcements = (name: (id: UniqueIdentifier) => string, where: (id: UniqueIdentifier | undefined) => string) => ({
-  onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) => `Picked up ${name(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
+const announcements = (
+  name: (id: UniqueIdentifier) => string,
+  where: (id: UniqueIdentifier | undefined) => string,
+) => ({
+  onDragStart: ({ active }: { active: { id: UniqueIdentifier } }) =>
+    `Picked up ${name(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
   onDragOver: ({ active, over }: { active: { id: UniqueIdentifier }; over: { id: UniqueIdentifier } | null }) =>
     over ? `${name(active.id)} is over ${where(over.id)}.` : `${name(active.id)} is no longer over a column.`,
   onDragEnd: ({ active, over }: { active: { id: UniqueIdentifier }; over: { id: UniqueIdentifier } | null }) =>
     over ? `${name(active.id)} was dropped in ${where(over.id)}.` : `${name(active.id)} was dropped.`,
   onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) => `Moving ${name(active.id)} was cancelled.`,
 });
+
+/** The column's order once the card is dropped: over another card in the column, it takes that card's place. */
+function droppedOrder(list: number[], id: number, overId: UniqueIdentifier): number[] {
+  const overCard = Number(overId);
+  if (stageOfColumnId(overId) || overCard === id || !list.includes(overCard)) return list;
+  return arrayMove(list, list.indexOf(id), list.indexOf(overCard));
+}
+
+interface Neighbours {
+  afterId: number | null;
+  beforeId: number | null;
+}
+
+/** The cards directly above and below a card in a column. */
+function neighbours(list: number[], id: number): Neighbours {
+  const i = list.indexOf(id);
+  return { afterId: list[i - 1] ?? null, beforeId: list[i + 1] ?? null };
+}
+
+function sameNeighbours(a: Neighbours, b: Neighbours): boolean {
+  return a.afterId === b.afterId && a.beforeId === b.beforeId;
+}
 
 export default function Pipeline() {
   const query = useDeals();
@@ -66,9 +92,11 @@ export default function Pipeline() {
   const startColumns = useRef<Columns | null>(null);
 
   // Follow the server's order whenever no card is being dragged.
-  useEffect(() => {
+  const [synced, setSynced] = useState({ deals, activeId });
+  if (synced.deals !== deals || synced.activeId !== activeId) {
+    setSynced({ deals, activeId });
     if (activeId === null) setColumns(columnsOf(deals));
-  }, [deals, activeId]);
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -79,7 +107,12 @@ export default function Pipeline() {
   );
 
   const move = useMutation({
-    mutationFn: (m: Move) => api<Deal>('POST', `/deals/${m.id}/move`, { stage: m.stage, before_id: m.beforeId ?? null, after_id: m.afterId ?? null }),
+    mutationFn: (m: Move) =>
+      api<Deal>('POST', `/deals/${m.id}/move`, {
+        stage: m.stage,
+        before_id: m.beforeId ?? null,
+        after_id: m.afterId ?? null,
+      }),
     onMutate: async (m) => {
       // Optimistic update (R7.3): stop any refetch that could overwrite it, then show the move at once.
       await qc.cancelQueries({ queryKey: keys.deals });
@@ -115,7 +148,10 @@ export default function Pipeline() {
       if (stageOfColumnId(over.id)) index = to === 'Won' || to === 'Lost' ? 0 : target.length;
       else {
         const overIndex = target.indexOf(Number(over.id));
-        const below = active.rect.current.translated && over.rect && active.rect.current.translated.top > over.rect.top + over.rect.height / 2;
+        const below =
+          active.rect.current.translated &&
+          over.rect &&
+          active.rect.current.translated.top > over.rect.top + over.rect.height / 2;
         index = overIndex + (below ? 1 : 0);
       }
       target.splice(index, 0, id);
@@ -133,17 +169,10 @@ export default function Pipeline() {
     }
     const stage = findStage(columns, active.id);
     if (!stage) return;
-    let list = columns[stage];
-    const overId = Number(over.id);
-    if (!stageOfColumnId(over.id) && overId !== id && list.includes(overId)) {
-      list = arrayMove(list, list.indexOf(id), list.indexOf(overId));
-    }
-    const i = list.indexOf(id);
-    const afterId = i > 0 ? list[i - 1] : null;
-    const beforeId = i < list.length - 1 ? list[i + 1] : null;
-    const original = startColumns.current?.[stage] ?? [];
-    const j = original.indexOf(id);
-    const unchanged = stage === startStage.current && j >= 0 && (original[j - 1] ?? null) === afterId && (original[j + 1] ?? null) === beforeId;
+    const list = droppedOrder(columns[stage], id, over.id);
+    const { afterId, beforeId } = neighbours(list, id);
+    const original = stage === startStage.current ? (startColumns.current?.[stage] ?? []) : [];
+    const unchanged = original.includes(id) && sameNeighbours(neighbours(original, id), { afterId, beforeId });
     setColumns({ ...columns, [stage]: list });
     if (!unchanged) move.mutate({ id, stage, afterId, beforeId });
   }

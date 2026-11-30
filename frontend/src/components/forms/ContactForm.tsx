@@ -9,6 +9,27 @@ import Combobox from '../Combobox';
 import { useToast } from '../Toast';
 import { applyServerErrors, Field, FieldMessage, FormActions } from './Field';
 
+function initialValues(record?: Contact, defaults?: { organization_id?: number | null }): ContactValues {
+  if (record) {
+    return {
+      name: record.name,
+      email: record.email ?? '',
+      phone: record.phone ?? '',
+      job_title: record.job_title ?? '',
+      organization_id: record.organization_id,
+      status: record.status,
+    };
+  }
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    job_title: '',
+    organization_id: defaults?.organization_id ?? null,
+    status: 'Lead',
+  };
+}
+
 export default function ContactForm({
   record,
   defaults,
@@ -25,14 +46,7 @@ export default function ContactForm({
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: record?.name ?? '',
-      email: record?.email ?? '',
-      phone: record?.phone ?? '',
-      job_title: record?.job_title ?? '',
-      organization_id: record ? record.organization_id : (defaults?.organization_id ?? null),
-      status: record?.status ?? 'Lead',
-    },
+    defaultValues: initialValues(record, defaults),
   });
   const { register, handleSubmit, formState, control } = form;
   const errors = formState.errors;
@@ -92,7 +106,11 @@ export default function ContactForm({
           {(p) => <input className="input" type="tel" {...p} {...register('phone')} />}
         </Field>
       </div>
-      <FormActions onCancel={onDone} submitting={formState.isSubmitting} label={record ? 'Save contact' : 'Add contact'} />
+      <FormActions
+        onCancel={onDone}
+        submitting={formState.isSubmitting}
+        label={record ? 'Save contact' : 'Add contact'}
+      />
     </form>
   );
 }

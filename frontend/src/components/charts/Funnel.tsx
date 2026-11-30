@@ -16,7 +16,9 @@ const MIN_SHARE = 0.16; // keep tiny segments wide enough to read
 
 /** Share of the previous stage's value that moved on, as a whole percent. */
 export function movedOn(steps: FunnelStep[]): (number | null)[] {
-  return steps.map((s, i) => (i === 0 ? null : steps[i - 1].value ? Math.round((100 * s.value) / steps[i - 1].value) : 0));
+  return steps.map((s, i) =>
+    i === 0 ? null : steps[i - 1].value ? Math.round((100 * s.value) / steps[i - 1].value) : 0,
+  );
 }
 
 /**
@@ -37,7 +39,13 @@ export default function Funnel({ steps }: { steps: FunnelStep[] }) {
   const shares = movedOn(steps);
   const H = TOP + steps.length * (SEG_H + GAP) + 6;
   return (
-    <svg className="funnel" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Sales funnel: ${steps.map((s) => `${s.stage} ${formatMoney(s.value)}`).join(', ')}`}>
+    <svg
+      className="funnel"
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={`Sales funnel: ${steps.map((s) => `${s.stage} ${formatMoney(s.value)}`).join(', ')}`}
+    >
       {steps.map((step, i) => {
         const y = TOP + i * (SEG_H + GAP);
         const y2 = y + SEG_H;
@@ -70,7 +78,14 @@ export default function Funnel({ steps }: { steps: FunnelStep[] }) {
             </text>
             {share !== null && (
               <g data-testid="funnel-moved-on">
-                <line x1={CX + wt / 2 + 6} x2={CX + MAX_W / 2 + 22} y1={y - GAP / 2} y2={y - GAP / 2} stroke="rgba(7,59,76,.18)" strokeDasharray="2 3" />
+                <line
+                  x1={CX + wt / 2 + 6}
+                  x2={CX + MAX_W / 2 + 22}
+                  y1={y - GAP / 2}
+                  y2={y - GAP / 2}
+                  stroke="rgba(7,59,76,.18)"
+                  strokeDasharray="2 3"
+                />
                 <rect x={CX + MAX_W / 2 + 26} y={y - GAP / 2 - 11} width={104} height={22} rx={11} fill="#F0F4F5" />
                 <text x={CX + MAX_W / 2 + 78} y={y - GAP / 2 + 4} textAnchor="middle" className="funnel-chip">
                   {share}% <tspan className="funnel-chip-label">moved on</tspan>

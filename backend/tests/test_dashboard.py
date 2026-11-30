@@ -6,7 +6,7 @@ import pytest
 
 from backend.app.services.dashboard import funnel_reach, month_keys
 
-from .conftest import T, TODAY
+from .conftest import T
 
 
 def get(client, today=T):
@@ -28,15 +28,32 @@ def sales(api):
     no_date = api.deal(o, name="won no date", stage="Won", value=7_000)
     api.patch_deal(no_date["id"], close_date=None)
     api.deal(o, name="open new", stage="New", value=10_000, close_date="2027-01-10")
-    api.deal(o, name="open late", stage="Proposal", value=40_000, probability=60, close_date="2026-11-01")
+    api.deal(
+        o,
+        name="open late",
+        stage="Proposal",
+        value=40_000,
+        probability=60,
+        close_date="2026-11-01",
+    )
     api.deal(o, name="open undated", stage="Negotiation", value=20_000)
     return org
 
 
 def test_month_keys_end_with_the_current_month():
     assert month_keys(date(2026, 11, 18)) == [
-        "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05",
-        "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
     ]
     assert month_keys(date(2027, 1, 1))[-2:] == ["2026-12", "2027-01"]
 
@@ -49,7 +66,13 @@ def test_twelve_months_by_close_date_with_empty_months_as_zero(client, sales):
     assert months["2026-10"]["revenue_won"] == 40_000
     assert months["2025-12"]["revenue_won"] == 10_000
     assert months["2026-09"]["value_lost"] == 15_000 and months["2026-09"]["deals_lost"] == 1
-    assert months["2026-03"] == {"month": "2026-03", "revenue_won": 0, "deals_won": 0, "value_lost": 0, "deals_lost": 0}
+    assert months["2026-03"] == {
+        "month": "2026-03",
+        "revenue_won": 0,
+        "deals_won": 0,
+        "value_lost": 0,
+        "deals_lost": 0,
+    }
     # The deal from 13 months ago and the one with no close date are left out (concern 10)
     assert d["revenue_won_12m"] == 100_000
     assert d["value_lost_12m"] == 15_000
@@ -70,13 +93,27 @@ def test_open_pipeline_expected_revenue_late_and_split(client, sales):
     assert d["late_count"] == 1  # the undated deal is never late
     assert d["expected_revenue"] == 1_000 + 24_000 + 15_000
     split = {s["stage"]: s for s in d["open_by_stage"]}
-    assert [s["stage"] for s in d["open_by_stage"]] == ["New", "Qualified", "Proposal", "Negotiation"]
+    assert [s["stage"] for s in d["open_by_stage"]] == [
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+    ]
     assert split["New"]["value"] == 10_000 and split["Qualified"]["value"] == 0
-    assert split["Proposal"] == {"stage": "Proposal", "value": 40_000, "count": 1, "expected": 24_000}
+    assert split["Proposal"] == {
+        "stage": "Proposal",
+        "value": 40_000,
+        "count": 1,
+        "expected": 24_000,
+    }
 
 
 def test_greeting_says_best_month_only_when_it_is(client, api, sales):
-    assert get(client)["greeting_fact"] == {"kind": "best_month", "month_name": "November", "date": "2026-11-18"}
+    assert get(client)["greeting_fact"] == {
+        "kind": "best_month",
+        "month_name": "November",
+        "date": "2026-11-18",
+    }
     api.deal(sales["id"], name="big oct", stage="Won", value=90_000, close_date="2026-10-02")
     assert get(client)["greeting_fact"]["kind"] == "date"
 
@@ -136,7 +173,11 @@ def test_recent_activity_is_the_latest_ten_with_stage_changes(client, api):
     person = api.contact(organization_id=org["id"])
     deal = api.deal(org["id"])
     for i in range(12):
-        api.activity(contact_id=person["id"], description=f"note {i}", occurred_at=f"2020-01-{i + 1:02d}T10:00:00")
+        api.activity(
+            contact_id=person["id"],
+            description=f"note {i}",
+            occurred_at=f"2020-01-{i + 1:02d}T10:00:00",
+        )
     api.move(deal["id"], "Qualified")
     recent = get(client)["recent_activity"]
     assert len(recent) == 10
@@ -149,7 +190,12 @@ def test_follow_up_counts(client, api):
     person = api.contact()
     for due in ("2026-11-10", "2026-11-18", "2026-11-18", "2026-11-20", "2026-12-30"):
         api.activity(contact_id=person["id"], follow_up_date=due)
-    assert get(client)["follow_up_counts"] == {"overdue": 1, "today": 2, "next_7_days": 1, "later": 1}
+    assert get(client)["follow_up_counts"] == {
+        "overdue": 1,
+        "today": 2,
+        "next_7_days": 1,
+        "later": 1,
+    }
 
 
 def test_empty_database(client):

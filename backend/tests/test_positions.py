@@ -1,10 +1,12 @@
 """Card order on the board (R7.2): midpoints, ends, empty columns, renumbering."""
 
+import itertools
+
 import pytest
+from sqlalchemy import select
 
 from backend.app.db import deals, get_engine
 from backend.app.services.positions import MIN_GAP
-from sqlalchemy import select
 
 
 @pytest.fixture
@@ -56,7 +58,7 @@ def test_drop_at_top_and_bottom(api, column):
 
 
 def test_drop_into_another_column_and_an_empty_one(api, column):
-    org, made = column
+    _org, made = column
     api.move(made["b"], "Proposal")  # empty column
     assert names(api, "Proposal", made) == "b"
     api.move(made["c"], "Proposal", after_id=made["b"])
@@ -67,7 +69,7 @@ def test_drop_into_another_column_and_an_empty_one(api, column):
 
 
 def test_drop_into_won_keeps_its_place(api, column):
-    org, made = column
+    _org, made = column
     api.move(made["a"], "Won")
     api.move(made["b"], "Won", after_id=made["a"])
     assert names(api, "Won", made) == "ab"
@@ -92,7 +94,10 @@ def test_repeated_drops_into_the_same_gap_keep_the_order(api, column):
     assert column_now[: len(order)] == order
     assert column_now[-2:] == [made["c"], made["d"]]
     with get_engine().connect() as conn:
-        positions = [r.position for r in conn.execute(select(deals.c.position).where(deals.c.stage == "New").order_by(deals.c.position))]
-    gaps = [b - a for a, b in zip(positions, positions[1:])]
+        positions = [
+            r.position
+            for r in conn.execute(select(deals.c.position).where(deals.c.stage == "New").order_by(deals.c.position))
+        ]
+    gaps = [b - a for a, b in itertools.pairwise(positions)]
     assert min(gaps) > MIN_GAP / 4
     assert len(set(positions)) == len(positions)

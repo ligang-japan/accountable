@@ -16,7 +16,13 @@ import App from './App';
 import { ApiError } from './api/client';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: (count, error) => count < 1 && !(error instanceof ApiError && error.status < 500) } },
+  defaultOptions: {
+    queries: {
+      staleTime: 0,
+      refetchOnWindowFocus: false,
+      retry: (count, error) => count < 1 && !(error instanceof ApiError && error.status < 500),
+    },
+  },
 });
 
 createRoot(document.getElementById('root')!).render(

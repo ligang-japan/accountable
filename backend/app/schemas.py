@@ -7,7 +7,7 @@ blank after trimming.
 
 import re
 from datetime import date, datetime
-from typing import Any
+from typing import Any, LiteralString
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core import PydanticCustomError
@@ -18,7 +18,7 @@ from .dates import now
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def _error(kind: str, message: str) -> PydanticCustomError:
+def _error(kind: LiteralString, message: LiteralString) -> PydanticCustomError:
     return PydanticCustomError(kind, message)
 
 
@@ -32,7 +32,7 @@ def clean_text(value: Any) -> str | None:
     return value or None
 
 
-def required_text(message: str):
+def required_text(message: LiteralString):
     def check(value: Any) -> str:
         value = clean_text(value)
         if value is None:
@@ -48,7 +48,9 @@ def optional_date(value: Any) -> Any:
     return value
 
 
-def whole_number(message: str, low: int, high: int | None = None, required_message: str | None = None):
+def whole_number(
+    message: LiteralString, low: int, high: int | None = None, required_message: LiteralString | None = None
+):
     def check(value: Any) -> int | None:
         if value is None or (isinstance(value, str) and not value.strip()):
             if required_message:
@@ -191,7 +193,10 @@ class DealMove(Base):
 def _activity_type(value: Any) -> str:
     value = clean_text(value)
     if value == STAGE_CHANGE:
-        raise _error("stage_change", "Stage changes are added by the app and can't be logged by hand.")
+        raise _error(
+            "stage_change",
+            "Stage changes are added by the app and can't be logged by hand.",
+        )
     if value not in ACTIVITY_TYPES:
         raise _error("type", "Choose Note, Call or Email.")
     return value

@@ -32,7 +32,10 @@ export function parseError(status: number, body: unknown): ApiError {
     return new ApiError(status, loose[0] ?? Object.values(fields)[0] ?? 'Check the form and try again.', fields);
   }
   if (typeof detail === 'string') return new ApiError(status, detail);
-  return new ApiError(status, status >= 500 ? 'Something went wrong on our side. Try again.' : 'That didn\'t work. Try again.');
+  return new ApiError(
+    status,
+    status >= 500 ? 'Something went wrong on our side. Try again.' : "That didn't work. Try again.",
+  );
 }
 
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {

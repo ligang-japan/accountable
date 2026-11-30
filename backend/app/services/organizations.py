@@ -1,17 +1,18 @@
 """Organizations: CRUD, list aggregates, delete impact and delete (R4.2)."""
 
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from ..constants import OPEN_STAGES
 from ..db import contacts, deals, organizations
-from .common import count, get_row, not_found
+from .common import count, get_row, insert_row, not_found
 
 
 def _select():
-    contact_count = (
-        select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
+    contact_count = select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
+    open_filter = (
+        deals.c.organization_id == organizations.c.id,
+        deals.c.stage.in_(OPEN_STAGES),
     )
-    open_filter = (deals.c.organization_id == organizations.c.id, deals.c.stage.in_(OPEN_STAGES))
     open_deals = select(func.count()).where(*open_filter).scalar_subquery()
     open_value = select(func.coalesce(func.sum(deals.c.value), 0)).where(*open_filter).scalar_subquery()
     return select(
@@ -35,7 +36,7 @@ def get_organization(conn: Connection, org_id: int) -> dict:
 
 
 def create_organization(conn: Connection, data: dict) -> dict:
-    org_id = conn.execute(insert(organizations).values(**data)).inserted_primary_key[0]
+    org_id = insert_row(conn, organizations, data)
     return get_organization(conn, org_id)
 
 

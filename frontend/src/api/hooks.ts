@@ -31,14 +31,17 @@ export const useOrganizations = () =>
   useQuery({ queryKey: keys.organizations, queryFn: () => api<Organization[]>('GET', '/organizations') });
 export const useOrganization = (id: number) =>
   useQuery({ queryKey: keys.organization(id), queryFn: () => api<Organization>('GET', `/organizations/${id}`) });
-export const useContacts = () => useQuery({ queryKey: keys.contacts, queryFn: () => api<Contact[]>('GET', '/contacts') });
+export const useContacts = () =>
+  useQuery({ queryKey: keys.contacts, queryFn: () => api<Contact[]>('GET', '/contacts') });
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.contact(id), queryFn: () => api<Contact>('GET', `/contacts/${id}`) });
 export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api<Deal[]>('GET', '/deals') });
-export const useDeal = (id: number) => useQuery({ queryKey: keys.deal(id), queryFn: () => api<Deal>('GET', `/deals/${id}`) });
+export const useDeal = (id: number) =>
+  useQuery({ queryKey: keys.deal(id), queryFn: () => api<Deal>('GET', `/deals/${id}`) });
 export const useTimeline = (kind: TimelineKind, id: number) =>
   useQuery({ queryKey: keys.timeline(kind, id), queryFn: () => api<Activity[]>('GET', `/${kind}/${id}/timeline`) });
-export const useFollowUps = () => useQuery({ queryKey: keys.followUps, queryFn: () => api<FollowUps>('GET', '/follow-ups') });
+export const useFollowUps = () =>
+  useQuery({ queryKey: keys.followUps, queryFn: () => api<FollowUps>('GET', '/follow-ups') });
 export const useDashboard = () =>
   useQuery({ queryKey: keys.dashboard, queryFn: () => api<Dashboard>('GET', '/dashboard'), staleTime: 0 });
 

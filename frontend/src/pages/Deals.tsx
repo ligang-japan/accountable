@@ -51,8 +51,16 @@ export const dealColumns = [
     cell: (c) => <StageTag stage={c.getValue()} />,
     sortingFn: (a, b) => STAGES.indexOf(a.original.stage) - STAGES.indexOf(b.original.stage),
   }),
-  col.accessor('value', { header: 'Value (USD)', cell: (c) => <Money value={c.getValue()} />, meta: { numeric: true, search: false } }),
-  col.accessor('probability', { header: 'Probability', cell: (c) => `${c.getValue()}%`, meta: { numeric: true, search: false } }),
+  col.accessor('value', {
+    header: 'Value (USD)',
+    cell: (c) => <Money value={c.getValue()} />,
+    meta: { numeric: true, search: false },
+  }),
+  col.accessor('probability', {
+    header: 'Probability',
+    cell: (c) => `${c.getValue()}%`,
+    meta: { numeric: true, search: false },
+  }),
   col.accessor('expected_revenue', {
     header: 'Expected revenue',
     cell: (c) => <Money value={c.getValue()} />,

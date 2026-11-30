@@ -39,7 +39,9 @@ export const toOrganizationPayload = (v: OrganizationValues) => ({
 
 export const contactSchema = z.object({
   name: requiredText('Enter a name.'),
-  email: z.string().refine((s) => s.trim() === '' || EMAIL_RE.test(s.trim()), 'Enter an email address like name@company.com.'),
+  email: z
+    .string()
+    .refine((s) => s.trim() === '' || EMAIL_RE.test(s.trim()), 'Enter an email address like name@company.com.'),
   phone: optionalText,
   job_title: optionalText,
   organization_id: idOrNull,

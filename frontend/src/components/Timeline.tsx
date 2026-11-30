@@ -74,7 +74,7 @@ export function TimelineEntry({ entry, owner, now }: { entry: Activity; owner?: 
                   await markDone.mutateAsync({ id: entry.id, done: !entry.done });
                   toast(entry.done ? 'Follow-up reopened.' : 'Follow-up done.');
                 } catch (e) {
-                  toast(e instanceof Error ? e.message : 'That didn\'t save. Try again.', 'error');
+                  toast(e instanceof Error ? e.message : "That didn't save. Try again.", 'error');
                 }
               }}
             >

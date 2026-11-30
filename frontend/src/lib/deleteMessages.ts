@@ -11,7 +11,8 @@ export function organizationMessage(i: OrganizationImpact): string {
 export function contactMessage(i: ContactImpact): string {
   const parts: string[] = [];
   if (i.deals) parts.push(`Their ${plural(i.deals, 'deal')} will be kept and left with no main contact.`);
-  if (i.activities) parts.push(`${cap(plural(i.activities, 'activity', 'activities'))} logged on them will be deleted.`);
+  if (i.activities)
+    parts.push(`${cap(plural(i.activities, 'activity', 'activities'))} logged on them will be deleted.`);
   if (!parts.length) parts.push('They have no deals or activities.');
   return `Delete ${i.name}? ${parts.join(' ')}`;
 }

@@ -96,7 +96,11 @@ export default function Combobox({
             }
           }}
         />
-        <ChevronDown size={16} aria-hidden="true" style={{ position: 'absolute', right: 10, top: 11, color: 'var(--ink-faint)', pointerEvents: 'none' }} />
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          style={{ position: 'absolute', right: 10, top: 11, color: 'var(--ink-faint)', pointerEvents: 'none' }}
+        />
         {open && (
           <ul className="combo-list" id={listId} role="listbox" aria-label={label}>
             {items.length === 0 && <li className="none">No matches</li>}
@@ -113,7 +117,12 @@ export default function Combobox({
                 onMouseEnter={() => setActive(i)}
               >
                 {item ? item.label : noneLabel}
-                {item?.sub && <span className="muted" style={{ fontSize: 12 }}> · {item.sub}</span>}
+                {item?.sub && (
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {' '}
+                    · {item.sub}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

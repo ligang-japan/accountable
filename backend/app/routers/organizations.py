@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Response
 
+from ..db import organizations
 from ..schemas import OrganizationCreate, OrganizationUpdate
 from ..services import organizations as svc
 from ..services import timelines
 from ..services.common import get_row
-from ..db import organizations
 from . import tx
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])

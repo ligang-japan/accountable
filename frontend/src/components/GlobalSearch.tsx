@@ -26,15 +26,33 @@ export default function GlobalSearch() {
     if (!q) return [];
     const has = (...s: (string | null)[]) => s.some((x) => x?.toLowerCase().includes(q));
     return [
-      ...(orgs.data ?? []).filter((o) => has(o.name, o.industry)).map((o) => ({
-        key: `o${o.id}`, to: `/organizations/${o.id}`, label: o.name, sub: o.industry, icon: Building2,
-      })),
-      ...(people.data ?? []).filter((c) => has(c.name, c.email, c.organization_name)).map((c) => ({
-        key: `c${c.id}`, to: `/contacts/${c.id}`, label: c.name, sub: c.organization_name, icon: User,
-      })),
-      ...(deals.data ?? []).filter((d) => has(d.name, d.organization_name)).map((d) => ({
-        key: `d${d.id}`, to: `/deals/${d.id}`, label: d.name, sub: d.stage, icon: DollarSign,
-      })),
+      ...(orgs.data ?? [])
+        .filter((o) => has(o.name, o.industry))
+        .map((o) => ({
+          key: `o${o.id}`,
+          to: `/organizations/${o.id}`,
+          label: o.name,
+          sub: o.industry,
+          icon: Building2,
+        })),
+      ...(people.data ?? [])
+        .filter((c) => has(c.name, c.email, c.organization_name))
+        .map((c) => ({
+          key: `c${c.id}`,
+          to: `/contacts/${c.id}`,
+          label: c.name,
+          sub: c.organization_name,
+          icon: User,
+        })),
+      ...(deals.data ?? [])
+        .filter((d) => has(d.name, d.organization_name))
+        .map((d) => ({
+          key: `d${d.id}`,
+          to: `/deals/${d.id}`,
+          label: d.name,
+          sub: d.stage,
+          icon: DollarSign,
+        })),
     ].slice(0, 10);
   }, [query, orgs.data, people.data, deals.data]);
 
@@ -72,7 +90,13 @@ export default function GlobalSearch() {
         />
       </label>
       {open && query.trim() && (
-        <ul className="combo-list" id="global-search-list" role="listbox" aria-label="Search results" style={{ width: 340, left: 'auto' }}>
+        <ul
+          className="combo-list"
+          id="global-search-list"
+          role="listbox"
+          aria-label="Search results"
+          style={{ width: 340, left: 'auto' }}
+        >
           {hits.length === 0 && <li className="none">Nothing matches “{query.trim()}”.</li>}
           {hits.map((hit, i) => (
             <li
@@ -89,7 +113,12 @@ export default function GlobalSearch() {
               <hit.icon size={15} aria-hidden="true" style={{ color: 'var(--ink-muted)', flex: 'none' }} />
               <span style={{ minWidth: 0 }}>
                 {hit.label}
-                {hit.sub && <span className="muted" style={{ fontSize: 12 }}> · {hit.sub}</span>}
+                {hit.sub && (
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {' '}
+                    · {hit.sub}
+                  </span>
+                )}
               </span>
             </li>
           ))}

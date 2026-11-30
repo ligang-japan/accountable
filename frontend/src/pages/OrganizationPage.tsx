@@ -29,7 +29,12 @@ export default function OrganizationPage() {
               meta={<span className="muted">{[org.industry, org.website].filter(Boolean).join(' · ')}</span>}
               onEdit={() => ui.openForm({ kind: 'organization', record: org })}
               onDelete={() =>
-                ui.confirmDelete({ kind: 'organizations', id, name: org.name, onDeleted: () => navigate('/organizations') })
+                ui.confirmDelete({
+                  kind: 'organizations',
+                  id,
+                  name: org.name,
+                  onDeleted: () => navigate('/organizations'),
+                })
               }
             />
             <div className="record-grid">
@@ -60,7 +65,11 @@ export default function OrganizationPage() {
                 <section className="panel card" aria-labelledby="org-contacts">
                   <div className="card-head">
                     <h2 id="org-contacts">Contacts</h2>
-                    <button type="button" className="btn small" onClick={() => ui.openForm({ kind: 'contact', defaults: { organization_id: id } })}>
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => ui.openForm({ kind: 'contact', defaults: { organization_id: id } })}
+                    >
                       <Plus size={14} aria-hidden="true" />
                       Add contact
                     </button>
@@ -86,7 +95,11 @@ export default function OrganizationPage() {
                 <section className="panel card" aria-labelledby="org-deals">
                   <div className="card-head">
                     <h2 id="org-deals">Deals</h2>
-                    <button type="button" className="btn small" onClick={() => ui.openForm({ kind: 'deal', defaults: { organization_id: id } })}>
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => ui.openForm({ kind: 'deal', defaults: { organization_id: id } })}
+                    >
                       <Plus size={14} aria-hidden="true" />
                       Add deal
                     </button>
@@ -99,7 +112,10 @@ export default function OrganizationPage() {
                             <Link className="link" to={`/deals/${d.id}`}>
                               {d.name}
                             </Link>
-                            <div className="hint" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 2 }}>
+                            <div
+                              className="hint"
+                              style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 2 }}
+                            >
                               <Money value={d.value} />
                               {d.close_date && <span className="num">· {formatShortDate(d.close_date)}</span>}
                               {d.is_late && <LateTag />}

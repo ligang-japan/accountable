@@ -60,7 +60,10 @@ export const dragState = { endedAt: 0 };
 /** A draggable deal card. Click (or Enter) opens the deal; Space picks it up (R7.6, R7.7). */
 export default function DealCard({ deal, compact }: { deal: Deal; compact?: boolean }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id, data: { stage: deal.stage } });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+    data: { stage: deal.stage },
+  });
   const open = () => {
     if (Date.now() - dragState.endedAt > 250) navigate(`/deals/${deal.id}`);
   };
@@ -73,6 +76,8 @@ export default function DealCard({ deal, compact }: { deal: Deal; compact?: bool
       data-deal-id={deal.id}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       aria-roledescription="deal card"
       aria-label={`${deal.name}, ${deal.organization_name ?? 'No organization'}, ${formatMoney(deal.value)}, ${deal.probability}%${deal.is_late ? ', late' : ''}. Press Space to move, Enter to open.`}
       onClick={open}

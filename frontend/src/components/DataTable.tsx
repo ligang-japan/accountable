@@ -92,7 +92,12 @@ export default function DataTable<T extends { id: number; name: string }>({
         <label className="search">
           <Search size={16} aria-hidden="true" />
           <span className="sr-only">Search {plural}</span>
-          <input type="search" placeholder={`Search ${plural}`} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input
+            type="search"
+            placeholder={`Search ${plural}`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </label>
         <button type="button" className="btn primary" onClick={onAdd}>
           <Plus size={16} aria-hidden="true" />
@@ -104,7 +109,9 @@ export default function DataTable<T extends { id: number; name: string }>({
           <div className="empty">
             {search ? (
               <>
-                <p>No {plural} match “{search}”.</p>
+                <p>
+                  No {plural} match “{search}”.
+                </p>
                 <button type="button" className="btn" onClick={() => setSearch('')}>
                   Clear search
                 </button>
@@ -165,7 +172,12 @@ export default function DataTable<T extends { id: number; name: string }>({
                     </td>
                   ))}
                   <td className="actions">
-                    <button type="button" className="icon-btn" aria-label={`Edit ${row.original.name}`} onClick={() => onEdit(row.original)}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Edit ${row.original.name}`}
+                      onClick={() => onEdit(row.original)}
+                    >
                       <Pencil size={15} />
                     </button>
                     <button

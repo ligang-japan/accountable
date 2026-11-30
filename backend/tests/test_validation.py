@@ -16,8 +16,16 @@ def errors(response):
         ("/api/organizations", {"name": "   "}, "name"),
         ("/api/organizations", {}, "name"),
         ("/api/contacts", {"name": "  "}, "name"),
-        ("/api/deals", {"name": " ", "organization_id": 1, "stage": "New", "value": 1}, "name"),
-        ("/api/activities", {"type": "Note", "description": "  ", "contact_id": 1}, "description"),
+        (
+            "/api/deals",
+            {"name": " ", "organization_id": 1, "stage": "New", "value": 1},
+            "name",
+        ),
+        (
+            "/api/activities",
+            {"type": "Note", "description": "  ", "contact_id": 1},
+            "description",
+        ),
     ],
 )
 def test_required_text_blank_after_trimming_is_rejected(client, path, body, field):
@@ -71,7 +79,13 @@ def test_deal_value_zero_and_whole_float_are_fine(api):
 @pytest.mark.parametrize("probability", [-1, 101, 33.3])
 def test_probability_range(client, api, probability):
     org = api.org()
-    body = {"name": "D", "organization_id": org["id"], "stage": "New", "value": 1, "probability": probability}
+    body = {
+        "name": "D",
+        "organization_id": org["id"],
+        "stage": "New",
+        "value": 1,
+        "probability": probability,
+    }
     assert errors(client.post("/api/deals", json=body))["probability"] == "Enter a whole percent from 0 to 100."
 
 

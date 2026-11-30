@@ -1,8 +1,6 @@
-from datetime import date
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends
-
-from ..dates import get_today
+from ..dates import Today
 from ..services.dashboard import dashboard as compute
 from . import tx
 
@@ -10,6 +8,6 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("")
-def dashboard(today: date = Depends(get_today)):
+def dashboard(today: Today):
     with tx() as conn:
         return compute(conn, today)

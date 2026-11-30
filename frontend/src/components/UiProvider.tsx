@@ -74,9 +74,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (form.kind === 'activity') title = form.record ? 'Edit activity' : 'Log activity';
     else title = `${form.record ? 'Edit' : 'Add'} ${TITLES[form.kind]}`;
     if (form.kind === 'organization') body = <OrganizationForm key={formKey} record={form.record} onDone={close} />;
-    if (form.kind === 'contact') body = <ContactForm key={formKey} record={form.record} defaults={form.defaults} onDone={close} />;
-    if (form.kind === 'deal') body = <DealForm key={formKey} record={form.record} defaults={form.defaults} onDone={close} />;
-    if (form.kind === 'activity') body = <ActivityForm key={formKey} record={form.record} link={form.link} onDone={close} />;
+    if (form.kind === 'contact')
+      body = <ContactForm key={formKey} record={form.record} defaults={form.defaults} onDone={close} />;
+    if (form.kind === 'deal')
+      body = <DealForm key={formKey} record={form.record} defaults={form.defaults} onDone={close} />;
+    if (form.kind === 'activity')
+      body = <ActivityForm key={formKey} record={form.record} link={form.link} onDone={close} />;
   }
 
   return (
@@ -85,7 +88,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       <SidePanel open={!!form} title={title} onClose={close}>
         {body}
       </SidePanel>
-      {toDelete && <DeleteHost key={`${toDelete.kind}-${toDelete.id}`} request={toDelete} onClose={() => setToDelete(null)} />}
+      {toDelete && (
+        <DeleteHost key={`${toDelete.kind}-${toDelete.id}`} request={toDelete} onClose={() => setToDelete(null)} />
+      )}
     </UiContext.Provider>
   );
 }

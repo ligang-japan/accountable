@@ -24,7 +24,7 @@ def world(api):
     api.activity(deal_id=deal["id"], description="deal email", occurred_at=at(4))
     api.activity(deal_id=other_deal["id"], description="other deal note", occurred_at=at(2))
     api.move(deal["id"], "Qualified")  # stage change now, so newest
-    return dict(org=org, dana=dana, sam=sam, deal=deal, other_deal=other_deal)
+    return {"org": org, "dana": dana, "sam": sam, "deal": deal, "other_deal": other_deal}
 
 
 def descriptions(entries):
@@ -32,12 +32,20 @@ def descriptions(entries):
 
 
 def test_deal_timeline_newest_first(api, world):
-    assert descriptions(api.timeline("deals", world["deal"]["id"])) == ["Moved from New to Qualified", "deal email"]
+    assert descriptions(api.timeline("deals", world["deal"]["id"])) == [
+        "Moved from New to Qualified",
+        "deal email",
+    ]
 
 
 def test_organization_timeline_combines_contacts_deals_and_stage_changes(api, world):
     entries = api.timeline("organizations", world["org"]["id"])
-    assert descriptions(entries) == ["Moved from New to Qualified", "sam note", "deal email", "dana call"]
+    assert descriptions(entries) == [
+        "Moved from New to Qualified",
+        "sam note",
+        "deal email",
+        "dana call",
+    ]
     deal_entry = entries[2]
     assert deal_entry["deal_name"] == "Fleet" and deal_entry["organization_name"] == "Northwind Ltd"
     contact_entry = entries[1]
@@ -53,7 +61,10 @@ def test_contact_timeline_includes_deals_where_they_are_main_contact(api, world)
 def test_deal_activities_move_when_the_main_contact_changes(api, world):
     api.patch_deal(world["deal"]["id"], contact_id=world["sam"]["id"])
     assert "deal email" not in descriptions(api.timeline("contacts", world["dana"]["id"]))
-    assert descriptions(api.timeline("contacts", world["sam"]["id"])) == ["sam note", "deal email"]
+    assert descriptions(api.timeline("contacts", world["sam"]["id"])) == [
+        "sam note",
+        "deal email",
+    ]
 
 
 def test_missing_record_timeline_is_404(client):

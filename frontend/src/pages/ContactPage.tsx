@@ -31,7 +31,9 @@ export default function ContactPage() {
                 </>
               }
               onEdit={() => ui.openForm({ kind: 'contact', record: contact })}
-              onDelete={() => ui.confirmDelete({ kind: 'contacts', id, name: contact.name, onDeleted: () => navigate('/contacts') })}
+              onDelete={() =>
+                ui.confirmDelete({ kind: 'contacts', id, name: contact.name, onDeleted: () => navigate('/contacts') })
+              }
             />
             <div className="record-grid">
               <div className="stack">
@@ -61,7 +63,12 @@ export default function ContactPage() {
                     <button
                       type="button"
                       className="btn small"
-                      onClick={() => ui.openForm({ kind: 'deal', defaults: { organization_id: contact.organization_id, contact_id: id } })}
+                      onClick={() =>
+                        ui.openForm({
+                          kind: 'deal',
+                          defaults: { organization_id: contact.organization_id, contact_id: id },
+                        })
+                      }
                     >
                       <Plus size={14} aria-hidden="true" />
                       Add deal
@@ -75,7 +82,10 @@ export default function ContactPage() {
                             <Link className="link" to={`/deals/${d.id}`}>
                               {d.name}
                             </Link>
-                            <div className="hint" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 2 }}>
+                            <div
+                              className="hint"
+                              style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 2 }}
+                            >
                               <Money value={d.value} />
                               {d.close_date && <span className="num">· {formatShortDate(d.close_date)}</span>}
                               {d.is_late && <LateTag />}

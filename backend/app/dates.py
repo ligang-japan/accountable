@@ -5,8 +5,9 @@ optional `today` query parameter so tests get fixed results.
 """
 
 from datetime import date, datetime
+from typing import Annotated
 
-from fastapi import Query
+from fastapi import Depends, Query
 
 
 def now() -> datetime:
@@ -17,5 +18,9 @@ def local_today() -> date:
     return date.today()
 
 
-def get_today(today: date | None = Query(default=None)) -> date:
+def get_today(today: Annotated[date | None, Query()] = None) -> date:
     return today or local_today()
+
+
+# A route parameter for "today": the `today` query parameter, or the local date.
+Today = Annotated[date, Depends(get_today)]

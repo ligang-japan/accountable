@@ -83,7 +83,13 @@ describe('boardTotals', () => {
 describe('applyMove', () => {
   it('sets the usual probability and close date like the server', () => {
     const moved = applyMove(board(), { id: 3, stage: 'Won' }, TODAY).find((d) => d.id === 3)!;
-    expect(moved).toMatchObject({ stage: 'Won', probability: 100, close_date: TODAY, is_late: false, expected_revenue: 40000 });
+    expect(moved).toMatchObject({
+      stage: 'Won',
+      probability: 100,
+      close_date: TODAY,
+      is_late: false,
+      expected_revenue: 40000,
+    });
   });
 
   it('keeps a hand-set probability when the stage does not change', () => {

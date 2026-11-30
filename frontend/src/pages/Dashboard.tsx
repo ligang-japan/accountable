@@ -1,4 +1,15 @@
-import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Clock, Kanban, DollarSign, FileText, Mail, Phone } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CalendarDays,
+  Clock,
+  Kanban,
+  DollarSign,
+  FileText,
+  Mail,
+  Phone,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDashboard, useFollowUps, useMarkDone } from '../api/hooks';
@@ -20,12 +31,25 @@ function greeting(now = new Date()): string {
   return h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
 }
 
-function Change({ now, before, lastMonth, money }: { now: number; before: number; lastMonth: string; money?: boolean }) {
+function Change({
+  now,
+  before,
+  lastMonth,
+  money,
+}: {
+  now: number;
+  before: number;
+  lastMonth: string;
+  money?: boolean;
+}) {
   if (now === before) return <span className="change flat">Same as {lastMonth}</span>;
   const up = now > before;
   const Icon = up ? ArrowUp : ArrowDown;
   let text: string;
-  if (money) text = before ? `${Math.round((Math.abs(now - before) / before) * 100)}% vs ${lastMonth}` : `up from $0 in ${lastMonth}`;
+  if (money)
+    text = before
+      ? `${Math.round((Math.abs(now - before) / before) * 100)}% vs ${lastMonth}`
+      : `up from $0 in ${lastMonth}`;
   else text = `${Math.abs(now - before)} vs ${lastMonth}`;
   return (
     <span className={`change ${up ? 'up' : 'down'}`}>
@@ -39,7 +63,11 @@ function Hero({ d }: { d: DashboardData }) {
   const [mode, setMode] = useState<LineMode>('revenue');
   const lastMonth = monthLabel(d.months[d.months.length - 2].month);
   const [y, m, day] = d.today.split('-').map(Number);
-  const dateText = new Date(y, m - 1, day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateText = new Date(y, m - 1, day).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
   return (
     <section className="midnight dash-hero" aria-label="Revenue">
       <div className="hero-left">
@@ -152,7 +180,12 @@ function Tiles({ d }: { d: DashboardData }) {
 
 /** What a follow-up or activity is about, as a link: "Org – Deal" or "Contact, Org". */
 function About({ a }: { a: Activity }) {
-  if (a.deal_id) return <Link className="link" to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>;
+  if (a.deal_id)
+    return (
+      <Link className="link" to={`/deals/${a.deal_id}`}>
+        {a.deal_name}
+      </Link>
+    );
   if (a.contact_id)
     return (
       <Link className="link" to={`/contacts/${a.contact_id}`}>
@@ -200,7 +233,19 @@ function FollowUpItem({ a }: { a: Activity }) {
   );
 }
 
-function FollowUpColumn({ title, items, overdue, limit, empty }: { title: string; items: Activity[]; overdue?: boolean; limit?: number; empty: string }) {
+function FollowUpColumn({
+  title,
+  items,
+  overdue,
+  limit,
+  empty,
+}: {
+  title: string;
+  items: Activity[];
+  overdue?: boolean;
+  limit?: number;
+  empty: string;
+}) {
   const shown = limit ? items.slice(0, limit) : items;
   return (
     <div className={`fcol${overdue ? ' over' : ''}`} aria-label={title} role="group">
@@ -302,7 +347,9 @@ export default function Dashboard() {
                     <h2 id="funnel-title">Sales funnel</h2>
                     <div className="sub">Value that reached each stage, all deals</div>
                   </div>
-                  {d.won_share_of_entered !== null && <span className="legend">{d.won_share_of_entered}% of entered value won</span>}
+                  {d.won_share_of_entered !== null && (
+                    <span className="legend">{d.won_share_of_entered}% of entered value won</span>
+                  )}
                 </div>
                 <Funnel steps={d.funnel} />
               </section>

@@ -25,7 +25,7 @@ def world(api):
     api.activity(deal_id=d1["id"])
     api.move(d1["id"], "Qualified")
     api.move(d1["id"], "Proposal")
-    return dict(org=org, other=other, dana=dana, sam=sam, d1=d1, d2=d2)
+    return {"org": org, "other": other, "dana": dana, "sam": sam, "d1": d1, "d2": d2}
 
 
 def test_organization_delete_impact_and_delete(client, api, world):
@@ -71,6 +71,7 @@ def test_deal_delete_impact_and_delete(client, api, world):
 def test_delete_is_all_or_nothing(api, world, monkeypatch):
     """If any step fails, nothing is deleted or changed."""
     dana = world["dana"]
+
     def failing_delete(conn, contact_id):
         conn.execute(update(contacts).where(contacts.c.id == contact_id).values(name="half done"))
         raise RuntimeError("disk full")

@@ -8,7 +8,14 @@ from backend.app.services.stage_rules import expected_revenue, is_late
 
 from .conftest import TODAY
 
-USUAL = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
+USUAL = {
+    "New": 10,
+    "Qualified": 25,
+    "Proposal": 50,
+    "Negotiation": 75,
+    "Won": 100,
+    "Lost": 0,
+}
 
 
 def stage_changes(api, deal_id):
@@ -38,7 +45,9 @@ def test_probability_typed_in_the_same_edit_as_a_stage_change_is_kept(api):
     assert api.patch_deal(deal["id"], stage="Negotiation", probability=80)["probability"] == 80
 
 
-def test_probability_typed_with_a_stage_change_is_kept_even_if_it_equals_the_old_one(api):
+def test_probability_typed_with_a_stage_change_is_kept_even_if_it_equals_the_old_one(
+    api,
+):
     deal = api.deal(api.org()["id"], stage="Qualified")
     assert deal["probability"] == 25
     assert api.patch_deal(deal["id"], stage="Proposal", probability=25)["probability"] == 25
@@ -52,12 +61,17 @@ def test_clearing_probability_restores_the_usual(api):
 @pytest.mark.parametrize("route", ["patch", "move"])
 def test_each_stage_change_writes_an_entry(api, route):
     deal = api.deal(api.org()["id"], stage="Proposal")
-    change = (lambda s: api.patch_deal(deal["id"], stage=s)) if route == "patch" else (lambda s: api.move(deal["id"], s))
+    change = (
+        (lambda s: api.patch_deal(deal["id"], stage=s)) if route == "patch" else (lambda s: api.move(deal["id"], s))
+    )
     change("Negotiation")
     change("Negotiation")  # no change, no entry
     change("Won")
     entries = stage_changes(api, deal["id"])
-    assert [e["description"] for e in entries] == ["Moved from Negotiation to Won", "Moved from Proposal to Negotiation"]
+    assert [e["description"] for e in entries] == [
+        "Moved from Negotiation to Won",
+        "Moved from Proposal to Negotiation",
+    ]
     assert entries[0]["from_stage"] == "Negotiation" and entries[0]["to_stage"] == "Won"
 
 

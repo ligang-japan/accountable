@@ -1,9 +1,17 @@
+import itertools
 from datetime import date, datetime, timedelta
 
 from sqlalchemy import func, insert, select
 
 from backend.app.constants import CONTACT_STATUSES, OPEN_STAGES, STAGES
-from backend.app.db import activities, contacts, create_schema, deals, get_engine, organizations
+from backend.app.db import (
+    activities,
+    contacts,
+    create_schema,
+    deals,
+    get_engine,
+    organizations,
+)
 from backend.app.seed import seed
 
 TODAY = date(2026, 11, 18)
@@ -40,7 +48,19 @@ def test_counts_and_spreads(db_file):
         assert sum(r.stage == "Lost" for r in rows) == 6
         late = [r for r in rows if r.stage in OPEN_STAGES and r.close_date < TODAY]
         assert len(late) == 4
-        hand_set = [r for r in rows if r.probability != {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}[r.stage]]
+        hand_set = [
+            r
+            for r in rows
+            if r.probability
+            != {
+                "New": 10,
+                "Qualified": 25,
+                "Proposal": 50,
+                "Negotiation": 75,
+                "Won": 100,
+                "Lost": 0,
+            }[r.stage]
+        ]
         assert len(hand_set) == 2
         for r in rows:
             if r.stage in ("Won", "Lost"):
@@ -80,7 +100,7 @@ def test_every_deal_has_a_history_ending_in_its_stage(db_file):
             assert history, deal.name
             assert history[0].from_stage == "New"
             assert history[-1].to_stage == deal.stage
-            for a, b in zip(history, history[1:]):
+            for a, b in itertools.pairwise(history):
                 assert a.to_stage == b.from_stage
             assert all(h.description == f"Moved from {h.from_stage} to {h.to_stage}" for h in history)
 

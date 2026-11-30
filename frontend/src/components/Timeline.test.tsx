@@ -26,9 +26,34 @@ const base: Activity = {
 
 const entries: Activity[] = [
   { ...base, id: 1 },
-  { ...base, id: 2, type: 'stage_change', description: 'Moved from Proposal to Negotiation', occurred_at: '2026-11-17T09:00:00', from_stage: 'Proposal', to_stage: 'Negotiation' },
-  { ...base, id: 3, type: 'Email', description: 'Sent the quote', occurred_at: '2026-03-03T10:00:00', follow_up_date: '2026-11-10' },
-  { ...base, id: 4, type: 'Note', description: 'Check in', follow_up_date: '2026-11-18', deal_id: null, deal_name: null, contact_id: 8, contact_name: 'Dana Whitfield' },
+  {
+    ...base,
+    id: 2,
+    type: 'stage_change',
+    description: 'Moved from Proposal to Negotiation',
+    occurred_at: '2026-11-17T09:00:00',
+    from_stage: 'Proposal',
+    to_stage: 'Negotiation',
+  },
+  {
+    ...base,
+    id: 3,
+    type: 'Email',
+    description: 'Sent the quote',
+    occurred_at: '2026-03-03T10:00:00',
+    follow_up_date: '2026-11-10',
+  },
+  {
+    ...base,
+    id: 4,
+    type: 'Note',
+    description: 'Check in',
+    follow_up_date: '2026-11-18',
+    deal_id: null,
+    deal_name: null,
+    contact_id: 8,
+    contact_name: 'Dana Whitfield',
+  },
   { ...base, id: 5, type: 'Note', description: 'Old follow-up', follow_up_date: '2026-11-25', done: true },
   { ...base, id: 6, type: 'Note', description: 'Upcoming', follow_up_date: '2026-11-25' },
 ];
@@ -56,12 +81,18 @@ describe('Timeline', () => {
   it('shows the linked record only when it is another record', () => {
     renderWithProviders(<Timeline entries={entries} owner={{ kind: 'deal', id: 5 }} now={NOW} />);
     expect(within(entry('Call about pricing')).queryByRole('link')).toBeNull();
-    expect(within(entry('Check in')).getByRole('link', { name: 'Dana Whitfield, Northwind Ltd' })).toHaveAttribute('href', '/contacts/8');
+    expect(within(entry('Check in')).getByRole('link', { name: 'Dana Whitfield, Northwind Ltd' })).toHaveAttribute(
+      'href',
+      '/contacts/8',
+    );
   });
 
   it('links to the deal on a contact or organization page', () => {
     renderWithProviders(<Timeline entries={entries} owner={{ kind: 'organization', id: 2 }} now={NOW} />);
-    expect(within(entry('Call about pricing')).getByRole('link', { name: 'Fleet tracking' })).toHaveAttribute('href', '/deals/5');
+    expect(within(entry('Call about pricing')).getByRole('link', { name: 'Fleet tracking' })).toHaveAttribute(
+      'href',
+      '/deals/5',
+    );
   });
 
   it('shows follow-up state: overdue, due today, due, done', () => {
@@ -81,7 +112,11 @@ describe('Timeline', () => {
   it('has no edit or delete on stage changes', () => {
     renderWithProviders(<Timeline entries={entries} now={NOW} />);
     expect(within(entry('Moved from Proposal to Negotiation')).queryAllByRole('button')).toHaveLength(0);
-    expect(within(entry('Call about pricing')).getByRole('button', { name: 'Edit activity: Call about pricing' })).toBeInTheDocument();
-    expect(within(entry('Call about pricing')).getByRole('button', { name: 'Delete activity: Call about pricing' })).toBeInTheDocument();
+    expect(
+      within(entry('Call about pricing')).getByRole('button', { name: 'Edit activity: Call about pricing' }),
+    ).toBeInTheDocument();
+    expect(
+      within(entry('Call about pricing')).getByRole('button', { name: 'Delete activity: Call about pricing' }),
+    ).toBeInTheDocument();
   });
 });

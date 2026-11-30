@@ -13,7 +13,13 @@ describe('Funnel', () => {
   it('draws five segments in stage order', () => {
     render(<Funnel steps={steps} />);
     const segments = screen.getAllByTestId('funnel-segment');
-    expect(segments.map((s) => s.getAttribute('data-stage'))).toEqual(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won']);
+    expect(segments.map((s) => s.getAttribute('data-stage'))).toEqual([
+      'New',
+      'Qualified',
+      'Proposal',
+      'Negotiation',
+      'Won',
+    ]);
     expect(screen.getByText('$2,000,000')).toBeInTheDocument();
     expect(screen.getByText('$600,000')).toBeInTheDocument();
   });

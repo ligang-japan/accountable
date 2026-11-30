@@ -65,7 +65,12 @@ def organization_timeline(conn: Connection, org_id: int) -> list[dict]:
     its_deals = select(deals.c.id).where(deals.c.organization_id == org_id)
     return _rows(
         conn,
-        entry_select().where(or_(activities.c.contact_id.in_(its_contacts), activities.c.deal_id.in_(its_deals))),
+        entry_select().where(
+            or_(
+                activities.c.contact_id.in_(its_contacts),
+                activities.c.deal_id.in_(its_deals),
+            )
+        ),
     )
 
 
@@ -81,7 +86,12 @@ def follow_ups(conn: Connection, today: date) -> dict:
         .order_by(None)
         .order_by(activities.c.follow_up_date, activities.c.occurred_at, activities.c.id)
     )
-    groups: dict[str, list[dict]] = {"overdue": [], "today": [], "next_7_days": [], "later": []}
+    groups: dict[str, list[dict]] = {
+        "overdue": [],
+        "today": [],
+        "next_7_days": [],
+        "later": [],
+    }
     week_end = today + timedelta(days=7)
     for entry in _rows(conn, query):
         due = entry["follow_up_date"]

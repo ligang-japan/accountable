@@ -25,7 +25,14 @@ def test_organization_list_counts_and_open_value(client, api):
 
 def test_contact_list_filtered_by_status(client, api):
     org = api.org()
-    api.contact(name="A", status="Lead", organization_id=org["id"], job_title="CFO", email="a@x.co", phone="1")
+    api.contact(
+        name="A",
+        status="Lead",
+        organization_id=org["id"],
+        job_title="CFO",
+        email="a@x.co",
+        phone="1",
+    )
     api.contact(name="B", status="Customer")
     api.contact(name="C", status="Customer")
     assert len(client.get("/api/contacts").json()) == 3
@@ -39,9 +46,25 @@ def test_contact_list_filtered_by_status(client, api):
 def test_deal_list_fields(client, api):
     org = api.org()
     person = api.contact(organization_id=org["id"])
-    api.deal(org["id"], stage="Proposal", value=40_000, contact_id=person["id"], close_date="2026-11-01")
+    api.deal(
+        org["id"],
+        stage="Proposal",
+        value=40_000,
+        contact_id=person["id"],
+        close_date="2026-11-01",
+    )
     row = client.get("/api/deals", params=T).json()[0]
-    for field in ("name", "organization_name", "contact_name", "stage", "value", "probability", "expected_revenue", "close_date", "is_late"):
+    for field in (
+        "name",
+        "organization_name",
+        "contact_name",
+        "stage",
+        "value",
+        "probability",
+        "expected_revenue",
+        "close_date",
+        "is_late",
+    ):
         assert field in row
     assert row["is_late"] is True
     assert row["expected_revenue"] == 20_000

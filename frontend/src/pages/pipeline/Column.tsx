@@ -25,7 +25,17 @@ export function ColumnHeader({ stage, totals, onAdd }: { stage: Stage; totals: C
 }
 
 /** An open stage column (R7.1, R7.4). */
-export default function Column({ stage, deals, totals, onAdd }: { stage: Stage; deals: Deal[]; totals: ColumnTotals; onAdd: () => void }) {
+export default function Column({
+  stage,
+  deals,
+  totals,
+  onAdd,
+}: {
+  stage: Stage;
+  deals: Deal[];
+  totals: ColumnTotals;
+  onAdd: () => void;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage), data: { stage } });
   const share = totals.value ? Math.min(100, (totals.expected / totals.value) * 100) : 0;
   const c = STAGE_COLOR[stage];

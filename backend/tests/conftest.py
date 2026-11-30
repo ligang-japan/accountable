@@ -42,7 +42,13 @@ class Api:
         return self._ok(self.c.post("/api/contacts", json={"name": name, **kw}), 201)
 
     def deal(self, organization_id, name="Fleet tracking", stage="New", value=10_000, **kw):
-        body = {"name": name, "organization_id": organization_id, "stage": stage, "value": value, **kw}
+        body = {
+            "name": name,
+            "organization_id": organization_id,
+            "stage": stage,
+            "value": value,
+            **kw,
+        }
         return self._ok(self.c.post("/api/deals", json=body, params=T), 201)
 
     def get_deal(self, deal_id):

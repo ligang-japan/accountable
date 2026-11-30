@@ -2,7 +2,15 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 /** Shows loading and error states, then the content once the data is there. */
-export function LoadState<T>({ query, title, children }: { query: UseQueryResult<T>; title?: string; children: (data: T) => ReactNode }) {
+export function LoadState<T>({
+  query,
+  title,
+  children,
+}: {
+  query: UseQueryResult<T>;
+  title?: string;
+  children: (data: T) => ReactNode;
+}) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   return (
     <>

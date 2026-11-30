@@ -56,7 +56,7 @@ export default function ConfirmDialog({
       await onConfirm();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The delete didn\'t work. Try again.');
+      setError(e instanceof Error ? e.message : "The delete didn't work. Try again.");
       setBusy(false);
     }
   }
@@ -70,9 +70,18 @@ export default function ConfirmDialog({
             <h2>Delete {NOUN[kind]}</h2>
           </Dialog.Title>
           <Dialog.Description asChild>
-            <p>{message ?? (impact.isError ? 'Could not check what this would affect. Close and try again.' : 'Checking linked records…')}</p>
+            <p>
+              {message ??
+                (impact.isError
+                  ? 'Could not check what this would affect. Close and try again.'
+                  : 'Checking linked records…')}
+            </p>
           </Dialog.Description>
-          {error && <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>}
+          {error && (
+            <div className="form-error" style={{ marginBottom: 16 }}>
+              {error}
+            </div>
+          )}
           <div className="form-actions">
             <Dialog.Close className="btn">Cancel</Dialog.Close>
             <button type="button" className="btn danger" disabled={!message || busy} onClick={confirm}>

@@ -28,7 +28,9 @@ export default function DealPage() {
               </>
             }
             onEdit={() => ui.openForm({ kind: 'deal', record: deal })}
-            onDelete={() => ui.confirmDelete({ kind: 'deals', id, name: deal.name, onDeleted: () => navigate('/deals') })}
+            onDelete={() =>
+              ui.confirmDelete({ kind: 'deals', id, name: deal.name, onDeleted: () => navigate('/deals') })
+            }
           />
           <div className="record-grid">
             <section className="panel card">
@@ -47,7 +49,9 @@ export default function DealPage() {
                 </div>
               </div>
               <div className="figure" style={{ marginBottom: 18 }}>
-                <div className="l">Expected revenue{isOpen(deal.stage) ? '' : ' (closed deals don’t count toward the pipeline)'}</div>
+                <div className="l">
+                  Expected revenue{isOpen(deal.stage) ? '' : ' (closed deals don’t count toward the pipeline)'}
+                </div>
                 <div className="v">
                   <Money value={deal.expected_revenue} />
                 </div>
@@ -73,13 +77,21 @@ export default function DealPage() {
                   )}
                 </DetailRow>
                 <DetailRow label={isOpen(deal.stage) ? 'Expected close date' : 'Close date'}>
-                  <span data-testid="deal-close-date" className="num" style={deal.is_late ? { color: 'var(--raspberry-text)' } : undefined}>
+                  <span
+                    data-testid="deal-close-date"
+                    className="num"
+                    style={deal.is_late ? { color: 'var(--raspberry-text)' } : undefined}
+                  >
                     {deal.close_date ? formatDate(deal.close_date) : <NoneText>Not set</NoneText>}
                   </span>
                 </DetailRow>
               </dl>
             </section>
-            <TimelinePanel kind="deals" owner={{ kind: 'deal', id }} onLog={() => ui.openForm({ kind: 'activity', link: { deal_id: id } })} />
+            <TimelinePanel
+              kind="deals"
+              owner={{ kind: 'deal', id }}
+              onLog={() => ui.openForm({ kind: 'activity', link: { deal_id: id } })}
+            />
           </div>
         </main>
       )}

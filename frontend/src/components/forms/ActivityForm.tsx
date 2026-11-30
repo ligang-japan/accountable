@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useSave } from '../../api/hooks';
 import type { Activity } from '../../api/types';
 import { toLocalInput } from '../../lib/dates';
@@ -15,7 +15,15 @@ export interface ActivityLink {
 }
 
 /** Log activity (R6.4): type, description, when (defaults to now), optional follow-up. */
-export default function ActivityForm({ record, link, onDone }: { record?: Activity; link?: ActivityLink; onDone: () => void }) {
+export default function ActivityForm({
+  record,
+  link,
+  onDone,
+}: {
+  record?: Activity;
+  link?: ActivityLink;
+  onDone: () => void;
+}) {
   const toast = useToast();
   const save = useSave<Activity>('activities');
   const [formError, setFormError] = useState<string | null>(null);
@@ -29,9 +37,9 @@ export default function ActivityForm({ record, link, onDone }: { record?: Activi
       done: record?.done ?? false,
     },
   });
-  const { register, handleSubmit, formState, watch } = form;
+  const { register, handleSubmit, formState, control } = form;
   const errors = formState.errors;
-  const followUp = watch('follow_up_date');
+  const followUp = useWatch({ control, name: 'follow_up_date' });
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
@@ -58,7 +66,15 @@ export default function ActivityForm({ record, link, onDone }: { record?: Activi
         )}
       </Field>
       <Field label="Description" error={errors.description}>
-        {(p) => <textarea className="textarea" autoFocus placeholder="What happened, or what needs doing" {...p} {...register('description')} />}
+        {(p) => (
+          <textarea
+            className="textarea"
+            autoFocus
+            placeholder="What happened, or what needs doing"
+            {...p}
+            {...register('description')}
+          />
+        )}
       </Field>
       <Field label="Date and time" error={errors.occurred_at}>
         {(p) => <input className="input" type="datetime-local" {...p} {...register('occurred_at')} />}
@@ -71,7 +87,11 @@ export default function ActivityForm({ record, link, onDone }: { record?: Activi
           <input type="checkbox" {...register('done')} /> Follow-up done
         </label>
       )}
-      <FormActions onCancel={onDone} submitting={formState.isSubmitting} label={record ? 'Save activity' : 'Log activity'} />
+      <FormActions
+        onCancel={onDone}
+        submitting={formState.isSubmitting}
+        label={record ? 'Save activity' : 'Log activity'}
+      />
     </form>
   );
 }

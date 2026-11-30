@@ -1,6 +1,6 @@
 """Engine, tables and schema creation. SQLAlchemy Core, no raw SQL."""
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from sqlalchemy import (
@@ -89,14 +89,12 @@ activities = Table(
     Column("from_stage", String),
     Column("to_stage", String),
     *_timestamps(),
-    CheckConstraint(
-        "(contact_id IS NULL) != (deal_id IS NULL)", name="ck_activity_one_link"
-    ),
+    CheckConstraint("(contact_id IS NULL) != (deal_id IS NULL)", name="ck_activity_one_link"),
     Index("ix_activities_follow_up", "follow_up_date", "done"),
 )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _engine_for(path: str) -> Engine:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})

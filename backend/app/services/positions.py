@@ -59,7 +59,13 @@ def _neighbours(col: list[tuple[int, float]], before_id: int | None, after_id: i
     return None, (col[0][1] if col else None)
 
 
-def place(conn: Connection, stage: str, deal_id: int, before_id: int | None = None, after_id: int | None = None) -> float:
+def place(
+    conn: Connection,
+    stage: str,
+    deal_id: int,
+    before_id: int | None = None,
+    after_id: int | None = None,
+) -> float:
     """Position for `deal_id` dropped into `stage` between the given neighbours."""
     if deal_id in (before_id, after_id):
         field_error("before_id", "A card can't be placed next to itself.")

@@ -79,7 +79,17 @@ export function TimelinePanel({
   );
 }
 
-export function RecordState<T>({ query, noun, listTo, children }: { query: UseQueryResult<T>; noun: string; listTo: string; children: (data: T) => ReactNode }) {
+export function RecordState<T>({
+  query,
+  noun,
+  listTo,
+  children,
+}: {
+  query: UseQueryResult<T>;
+  noun: string;
+  listTo: string;
+  children: (data: T) => ReactNode;
+}) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   const missing = query.error instanceof ApiError && query.error.status === 404;
   return (
