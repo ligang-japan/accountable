@@ -24,6 +24,7 @@ Only read the current branch's folder. The other folders are the history of fini
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far, and how to run the app
 - `docs/REVIEW.md`: the review policy every change is checked against
+- `docs/STANDARDS.md`: the coding standards all code must follow
 - `.claude/skills/brand/SKILL.md`: the look (fonts, colors, tone), for UI work
 
 Update `docs/STATUS.md` when you finish a piece of work

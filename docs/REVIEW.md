@@ -9,6 +9,7 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and the current change's `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
+- **Coding standards:** the code follows `docs/STANDARDS.md`.
 - **Code the spec doesn't describe:** flag any behavior in the code that `docs/spec.md` doesn't describe. Either the spec needs updating or the code shouldn't be there.
 
 ## Important
