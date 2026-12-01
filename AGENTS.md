@@ -34,3 +34,14 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm test` runs every test: backend unit tests (pytest), frontend unit tests (Vitest) and end-to-end tests (Playwright, in the installed Google Chrome). It exits non-zero if any test fails.
 - Run `npm test` before saying a piece of work is done, and fix failures until it passes.
 - One suite at a time: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
+
+## Checks
+
+- `npm run check` runs every check and fails if any fails: Prettier and ESLint on the frontend, ruff format and ruff check on the backend (complexity at most 15 per function on both), tsc and ty, gitleaks across the repo (the git-ignored `.env` is allowed), then all the tests with unit test coverage of at least 80%.
+- `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting.
+- Run `npm run check` before saying a piece of work is done, and fix failures until it passes. Fix what a check finds; don't weaken a rule without asking.
+
+## Hooks
+
+- Git pre-commit (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on the staged changes. It needs gitleaks installed.
+- Claude Code (`.claude/settings.json`, scripts in `.claude/hooks/`): when you finish a turn, `npm run check:quick` runs and any failure comes back to you to fix, once per turn. Edits to `.env` files are blocked: the person edits those themselves.

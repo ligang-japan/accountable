@@ -1,0 +1,8 @@
+# gitleaks settings for `npm run secrets` and the pre-commit hook.
+# Use the default rules, and allow only the git-ignored .env, where local keys live.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The git-ignored .env file"
+paths = ['''(^|/)\.env$''']

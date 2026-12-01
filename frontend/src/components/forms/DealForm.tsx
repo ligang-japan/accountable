@@ -98,7 +98,7 @@ export default function DealForm({
         {(p) => (
           <input
             className="input"
-            autoFocus
+            data-autofocus
             placeholder="Organization – what you are selling"
             {...p}
             {...register('name')}

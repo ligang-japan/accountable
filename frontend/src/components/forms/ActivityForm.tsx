@@ -69,7 +69,7 @@ export default function ActivityForm({
         {(p) => (
           <textarea
             className="textarea"
-            autoFocus
+            data-autofocus
             placeholder="What happened, or what needs doing"
             {...p}
             {...register('description')}

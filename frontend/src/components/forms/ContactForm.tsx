@@ -66,7 +66,7 @@ export default function ContactForm({
     <form className="form" onSubmit={submit} noValidate>
       {formError && <div className="form-error">{formError}</div>}
       <Field label="Name" error={errors.name}>
-        {(p) => <input className="input" autoFocus {...p} {...register('name')} />}
+        {(p) => <input className="input" data-autofocus {...p} {...register('name')} />}
       </Field>
       <Field label="Status" error={errors.status}>
         {(p) => (

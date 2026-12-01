@@ -1,0 +1,25 @@
+# Git hooks, installed by `npm install` (through the prepare script).
+# Pre-commit stays quick: it formats the staged files, then runs lint, types and
+# a secret scan of the staged changes. The tests run in `npm run check`.
+pre-commit:
+  piped: true # stop at the first failure, and format before checking
+  jobs:
+    - name: format frontend
+      glob: "frontend/**/*.{ts,tsx,js,jsx,css,json,html,md}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run lint
+    - name: types
+      run: npm run typecheck
+    - name: gitleaks
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          echo "gitleaks is not installed. Install it (Mac: brew install gitleaks, Windows: winget install -e --id Gitleaks.Gitleaks) and commit again."
+          exit 1
+        fi
+        gitleaks git --pre-commit --staged --redact --no-banner

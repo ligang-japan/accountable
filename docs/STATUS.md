@@ -14,7 +14,7 @@ Install these once:
 
 The first `npm run dev` needs the internet to download packages. After that, Accountable needs no internet connection.
 
-### The three commands
+### The commands
 
 Run them from the project folder.
 
@@ -23,6 +23,7 @@ Run them from the project folder.
 | `npm run dev` | Installs anything missing, starts the backend (`127.0.0.1:8000`) and the frontend, and prints the address to open: **http://127.0.0.1:5173**. Press Ctrl+C to stop. |
 | `npm run seed` | Deletes all data and writes the sample data again. Works whether or not the app is running. |
 | `npm test` | Runs the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright, in Chrome), and fails if any fails. It uses its own database and ports, so it never touches your data and can run while `npm run dev` is running. |
+| `npm run check` | Runs every check: formatting, lint, types, a secret scan (needs gitleaks: `brew install gitleaks` on Mac) and all the tests with coverage. `npm run check:quick` does the same without the end-to-end tests; `npm run format` fixes the formatting. |
 
 Your data lives in `backend/data/accountable.db`, which git ignores. If the file is missing when the backend starts, it is created with the sample data.
 
@@ -44,10 +45,11 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 - 2026-11-30: Fixed the review findings (`docs/REVIEW.md`): a probability typed with a stage change is kept even when it equals the old one; the API refuses requests for any host but this computer (DNS rebinding); `.mcp.json` pins `@playwright/mcp`; removed a stray `course/for_agents/temp.txt`; AGENTS.md points to the brand skill and the review policy.
 - 2026-11-30: Reorganized the docs for future changes. `docs/spec.md` now describes the whole product as it stands (problem statement, every requirement as built, design) and is the authority; the MVP's intent and plan moved to `docs/changes/mvp/`. AGENTS.md says to read the spec first and only the current branch's `docs/changes/<branch name>/` folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 - 2026-11-30: Compared the dashboard and pipeline with mockup D at 1440px in Chrome through Playwright and fixed what differed: dashboard content width (1360px, as in the mockup), Pipeline icon (Lucide `Kanban`, in the nav and the Open pipeline tile), roomier nav tabs on wide screens, a smaller pipeline header title and figures, Won/Lost rows without gaps, and a plain drop area with no dashed border. Seed figures differ from the mockup's made-up ones, which is expected. `npm test` passes.
+- 2026-12-02: **Harness: checks and hooks.** Added the `check`, `check:quick` and `format` scripts and `.gitleaks.toml` that the previous step's configs were missing. Fixed what the checks found: the four forms' `autoFocus` (an ESLint accessibility error) became a `data-autofocus` mark that the side panel focuses on open, so each form still starts in the same field. Frontend unit coverage went from 38% to 94% with page-level Vitest tests against a fake API built from captured seed responses. Added a lefthook pre-commit hook (format staged files, then lint, types, gitleaks), a Claude Code Stop hook that runs `npm run check:quick` and sends a failure back once per turn, and a Claude Code hook that blocks edits to `.env` files. Each hook was tested; see the Hooks section of `AGENTS.md`.
 
 ## Tests
 
-`npm test` on 30 Nov 2026: **98 pytest, 74 Vitest and 42 Playwright tests, all passing.** Checked that a failing test makes `npm test` exit with code 1.
+`npm run check` on 2 Dec 2026: **98 pytest (97% coverage), 138 Vitest (94% statements, 84% branches) and 42 Playwright tests, all passing**, with formatting, lint, types and gitleaks clean. Checked that a failing test makes `npm test` exit with code 1.
 
 | Suite | Files |
 | --- | --- |
