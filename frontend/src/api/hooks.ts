@@ -76,10 +76,13 @@ export function useDelete(kind: Kind) {
   return useMutation({
     mutationFn: (id: number) => api<void>('DELETE', `/${kind}/${id}`),
     onSuccess: (_data, id) => {
-      // Drop the deleted record's own queries so its page doesn't refetch a 404.
-      qc.removeQueries({ queryKey: [kind, id] });
-      if (kind !== 'activities') qc.removeQueries({ queryKey: ['timeline', kind, id] });
-      return qc.invalidateQueries(refreshable);
+      // The deleted record's own queries are never refetched: its page may still be on
+      // screen while the navigation away finishes, and a refetch would 404. They are
+      // dropped now if no page uses them, or left to be collected once it unmounts.
+      const own = (key: readonly unknown[]) =>
+        (key[0] === kind && key[1] === id) || (key[0] === 'timeline' && key[1] === kind && key[2] === id);
+      qc.removeQueries({ predicate: (q) => own(q.queryKey) && !q.isActive() });
+      return qc.invalidateQueries({ predicate: (q) => refreshable.predicate(q) && !own(q.queryKey) });
     },
   });
 }

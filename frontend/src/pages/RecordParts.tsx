@@ -90,8 +90,9 @@ export function RecordState<T>({
   listTo: string;
   children: (data: T) => ReactNode;
 }) {
-  if (query.data !== undefined) return <>{children(query.data)}</>;
+  // A 404 wins over cached data, so a record deleted earlier never shows its old copy.
   const missing = query.error instanceof ApiError && query.error.status === 404;
+  if (query.data !== undefined && !missing) return <>{children(query.data)}</>;
   return (
     <main className="page">
       <div className="panel loading">

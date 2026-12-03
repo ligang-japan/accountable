@@ -65,6 +65,8 @@ export default function DataTable<T extends { id: number; name: string }>({
   const [sorting, setSorting] = useState<SortingState>(initialSort);
   const [search, setSearch] = useState('');
 
+  // TanStack Table can't be memoized by the React Compiler; it skips this component, as intended.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

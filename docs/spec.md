@@ -254,7 +254,7 @@ Routes that depend on today take an optional `today=YYYY-MM-DD` query parameter,
 ### Frontend structure
 
 - Routes: `/` Dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`; anything else shows "Page not found".
-- TanStack Query holds server data. After any change, every query is refreshed (lists, records, timelines, dashboard, follow-ups) so every screen shows fresh figures. A deleted record's own queries are dropped, so its page doesn't refetch it.
+- TanStack Query holds server data. After any change, every query is refreshed (lists, records, timelines, dashboard, follow-ups) so every screen shows fresh figures. A deleted record's own queries are never refetched (its page may still be on screen while the app moves to the list), and are dropped once no page uses them. A record page that gets a 404 says the record doesn't exist, even if an older copy is cached.
 - One `DataTable` component wraps TanStack Table for all three tables: search, sort, row actions, empty states.
 - One form per record type (`components/forms/`), opened in a right-hand side panel for both Add and Edit. Organization and contact pickers are searchable comboboxes; the deal form's contact picker lists the chosen organization's contacts.
 - One `ConfirmDialog` loads the delete-impact counts before showing its message.

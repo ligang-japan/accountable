@@ -94,6 +94,7 @@ Where the spec left room, or where building showed something it didn't say:
 - **Deals added straight into Won or Lost** get today as their close date if none is given.
 - **Contact timelines** show activities on the contact and on deals where they're the main contact, but not those deals' stage changes. The spec lists stage changes for organization timelines only. Easy to change in `services/timelines.py`.
 - **Won and Lost columns** show the total value of every deal in them (the mockup said "last 12 months"; the spec text says "total value"). Their "5 most recent" are the top 5 of the column, which is where a newly dropped deal lands.
+- **Deleting from a record page** never refetches the deleted record. React Router finishes the move to the list as a transition, and on a slow machine (CI) the old page could redraw first and request its record again, getting a 404. `src/api/hooks.test.tsx` covers it.
 - **Global search** in the top bar finds organizations, contacts and deals by name and opens them.
 - **Tests beside `npm run dev`.** Vite 8 refuses a second dev server in the same project, so the end-to-end server runs with `--bypass-lock` and its own Vite cache folder.
 
