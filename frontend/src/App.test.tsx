@@ -27,6 +27,18 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
+  it('shows the mode toggle between the search box and Add deal (R10.1)', () => {
+    renderApp('/');
+    const topBar = within(screen.getByRole('banner'));
+    const search = topBar.getByRole('combobox', { name: 'Search everything' });
+    const toggle = topBar.getByRole('button', { name: 'Dark mode' });
+    const addDeal = topBar.getByRole('button', { name: 'Add deal' });
+    const comesAfter = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(comesAfter(search, toggle)).toBe(true);
+    expect(comesAfter(toggle, addDeal)).toBe(true);
+  });
+
   it('opens the Add deal form from the top bar', async () => {
     renderApp('/');
     await userEvent.click(screen.getByRole('button', { name: 'Add deal' }));

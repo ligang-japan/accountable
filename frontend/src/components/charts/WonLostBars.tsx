@@ -3,7 +3,8 @@ import type { MonthFigure } from '../../api/types';
 import { formatMoney, formatShortMoney } from '../../lib/money';
 import { monthLabel } from './months';
 
-const INK = 'rgba(7,59,76,.76)';
+/** Colors come from tokens through the classes styled in global.css (`.won-lost`). */
+const TICK = { className: 'axis-tick', fontFamily: 'JetBrains Mono', fontSize: 11 };
 
 function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload: MonthFigure }[] }) {
   if (!active || !payload?.length) return null;
@@ -24,27 +25,27 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 /** Value won and lost per month, side by side (R8.3). */
 export default function WonLostBars({ months }: { months: MonthFigure[] }) {
   return (
-    <ResponsiveContainer width="100%" height={300} minWidth={200}>
+    <ResponsiveContainer className="won-lost" width="100%" height={300} minWidth={200}>
       <BarChart data={months} margin={{ top: 10, right: 4, bottom: 0, left: 0 }} barGap={3} barCategoryGap="22%">
-        <CartesianGrid vertical={false} stroke="rgba(7,59,76,.08)" />
+        <CartesianGrid vertical={false} />
         <XAxis
           dataKey="month"
           tickFormatter={(m: string) => monthLabel(m)}
-          tick={{ fill: INK, fontFamily: 'JetBrains Mono', fontSize: 11 }}
+          tick={TICK}
           axisLine={false}
           tickLine={false}
           interval={0}
         />
         <YAxis
           tickFormatter={(v: number) => formatShortMoney(v)}
-          tick={{ fill: INK, fontFamily: 'JetBrains Mono', fontSize: 11 }}
+          tick={TICK}
           axisLine={false}
           tickLine={false}
           width={52}
         />
-        <Tooltip content={<TooltipBox />} cursor={{ fill: 'rgba(7,59,76,.04)' }} />
-        <Bar dataKey="revenue_won" name="Won" fill="#06D6A0" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-        <Bar dataKey="value_lost" name="Lost" fill="#8FA3AA" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Tooltip content={<TooltipBox />} cursor={{ className: 'chart-cursor' }} />
+        <Bar dataKey="revenue_won" name="Won" className="bar-won" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="value_lost" name="Lost" className="bar-lost" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

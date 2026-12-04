@@ -8,6 +8,15 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <script>
+      // The saved mode, before the first paint, so dark mode never flashes light (R10.3). Key: lib/theme.ts.
+      try {
+        if (localStorage.getItem('accountable.theme') === 'dark')
+          document.documentElement.setAttribute('data-theme', 'dark');
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
   </head>
   <body>
     <div id="root"></div>

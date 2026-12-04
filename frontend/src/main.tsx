@@ -10,8 +10,6 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
-import './styles/tokens.css';
-import './styles/global.css';
 import App from './App';
 import { ApiError } from './api/client';
 

@@ -47,5 +47,9 @@ test('every page works at 1024px wide', async ({ page }) => {
     await page.waitForLoadState('networkidle');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal scroll on ${path}`).toBeLessThanOrEqual(0);
+    // The mode toggle fits in the top bar too (R10.1).
+    await expect(page.getByRole('button', { name: 'Dark mode' })).toBeInViewport({ ratio: 1 });
+    const topBar = await page.locator('.topbar').evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(topBar, `top bar overflows on ${path}`).toBeLessThanOrEqual(0);
   }
 });

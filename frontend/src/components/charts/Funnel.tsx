@@ -63,14 +63,14 @@ export default function Funnel({ steps }: { steps: FunnelStep[] }) {
         const d = `M${L},${y} A${wt / 2},${ry} 0 0 0 ${R},${y} C${R},${m} ${br},${m} ${br},${y2} A${wb / 2},${(ry * wb) / wt} 0 0 1 ${bl},${y2} C${bl},${m} ${L},${m} ${L},${y} Z`;
         return (
           <g key={step.stage} data-testid="funnel-segment" data-stage={step.stage} data-width={wt.toFixed(2)}>
-            <path d={d} fill={color} />
+            <path d={d} style={{ fill: color }} />
             {i === 0 && (
               <>
-                <ellipse cx={CX} cy={y} rx={wt / 2} ry={ry} fill={color} />
-                <ellipse cx={CX} cy={y} rx={wt / 2 - 3} ry={ry - 2} fill="#073B4C" opacity={0.22} />
+                <ellipse cx={CX} cy={y} rx={wt / 2} ry={ry} style={{ fill: color }} />
+                <ellipse cx={CX} cy={y} rx={wt / 2 - 3} ry={ry - 2} className="funnel-rim" opacity={0.22} />
               </>
             )}
-            <text x={CX} y={m + 6} textAnchor="middle" className="funnel-value" fill={darkFill ? '#fff' : '#073B4C'}>
+            <text x={CX} y={m + 6} textAnchor="middle" className={`funnel-value${darkFill ? ' on-dark-fill' : ''}`}>
               {formatMoney(step.value)}
             </text>
             <text x={CX - MAX_W / 2 - 22} y={m + 5} textAnchor="end" className="funnel-stage">
@@ -83,10 +83,17 @@ export default function Funnel({ steps }: { steps: FunnelStep[] }) {
                   x2={CX + MAX_W / 2 + 22}
                   y1={y - GAP / 2}
                   y2={y - GAP / 2}
-                  stroke="rgba(7,59,76,.18)"
+                  className="funnel-guide"
                   strokeDasharray="2 3"
                 />
-                <rect x={CX + MAX_W / 2 + 26} y={y - GAP / 2 - 11} width={104} height={22} rx={11} fill="#F0F4F5" />
+                <rect
+                  x={CX + MAX_W / 2 + 26}
+                  y={y - GAP / 2 - 11}
+                  width={104}
+                  height={22}
+                  rx={11}
+                  className="funnel-chip-bg"
+                />
                 <text x={CX + MAX_W / 2 + 78} y={y - GAP / 2 + 4} textAnchor="middle" className="funnel-chip">
                   {share}% <tspan className="funnel-chip-label">moved on</tspan>
                 </text>

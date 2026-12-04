@@ -1,16 +1,24 @@
-/* Brand tokens (docs/spec.md, Look and feel). */
+/* Brand tokens (docs/spec.md, Look and feel). Every color in the app is one of these. */
 :root {
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --panel-raised: #ffffff; /* secondary buttons, pickers, chart tooltips, the drag overlay */
   --ink: #073b4c;
   --ink-muted: rgba(7, 59, 76, 0.76); /* 4.5:1 or better on the page background and tints */
   --ink-faint: rgba(7, 59, 76, 0.7);
   --line: rgba(7, 59, 76, 0.08);
   --sea-mist: #cdd8db;
+  --white: #ffffff;
+  --midnight: #073b4c; /* surfaces that are Midnight in both modes */
+  --won: #073b4c;
+  --won-soft: #dce4e7;
+  --won-text: #073b4c;
+  --lost-text: #53666d;
 
   --sea-green: #06d6a0;
   --sea-green-text: #037a5c;
   --sea-green-soft: #ddf8ef;
+  --sea-green-hover: #05c492;
   --marigold: #ffc145;
   --marigold-text: #946200;
   --marigold-soft: #fff2d6;
@@ -23,14 +31,118 @@
   --raspberry: #ef476f;
   --raspberry-text: #bf2449;
   --raspberry-soft: #fde3e9;
+  --raspberry-hover: #e03a62;
+  --raspberry-deep: #bf2449; /* behind white text at 12px */
   --raspberry-on-dark: #f7839f;
   --neutral: #8fa3aa;
   --neutral-soft: #e4eaec;
 
-  --radius: 12px;
+  /* Surfaces and states */
+  --scrim: rgba(7, 59, 76, 0.32);
+  --button-hover: #f8fafb;
+  --table-tint: #fafbfc; /* table header and row hover */
+  --card-hover: #e8eef0;
+  --closed-column: rgba(255, 255, 255, 0.55);
+  --closed-row-hover: rgba(255, 255, 255, 0.8);
+  --drop-area: rgba(240, 244, 245, 0.9);
+  --drop-over: rgba(6, 214, 160, 0.07);
+  --checkbox-edge: rgba(7, 59, 76, 0.3);
+  --chart-cursor: rgba(7, 59, 76, 0.04);
+  --funnel-guide: rgba(7, 59, 76, 0.18);
+
+  /* Text and lines on the Midnight panel, the same in both modes */
+  --on-midnight-track: rgba(205, 216, 219, 0.1);
+  --on-midnight-grid: rgba(205, 216, 219, 0.12);
+  --on-midnight-rule: rgba(205, 216, 219, 0.14);
+  --on-midnight-pressed: rgba(205, 216, 219, 0.2);
+  --on-midnight-cursor: rgba(205, 216, 219, 0.3);
+  --on-midnight-axis: rgba(205, 216, 219, 0.7);
+  --on-midnight-muted: rgba(205, 216, 219, 0.75);
+  --on-midnight-soft: rgba(205, 216, 219, 0.8);
+
+  /* Shadows */
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.06);
+  --shadow-top-bar: 0 1px 2px rgba(7, 59, 76, 0.05);
+  --shadow-popover: 0 8px 30px rgba(7, 59, 76, 0.18);
+  --shadow-side-panel: -8px 0 40px rgba(7, 59, 76, 0.18);
+  --shadow-dialog: 0 20px 60px rgba(7, 59, 76, 0.25);
+  --shadow-toast: 0 8px 30px rgba(7, 59, 76, 0.25);
+  --shadow-drag: 0 12px 32px rgba(7, 59, 76, 0.22);
+  --shadow-tooltip: 0 8px 24px rgba(7, 59, 76, 0.2);
+
+  --radius: 12px;
 
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Dark mode (R10, decision 16): only colors change. */
+:root[data-theme='dark'] {
+  --bg: #04232e;
+  --panel: #000000;
+  --panel-raised: #0a2a35;
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.76);
+  --ink-faint: rgba(205, 216, 219, 0.7);
+  --line: rgba(205, 216, 219, 0.12);
+  --sea-mist: #cdd8db;
+  --white: #ffffff;
+  --midnight: #073b4c;
+  --won: #1b6a84;
+  --won-soft: #051318;
+  --won-text: #8ccbe0;
+  --lost-text: #aebcc1;
+
+  --sea-green: #06d6a0;
+  --sea-green-text: #06d6a0;
+  --sea-green-soft: #01271d;
+  --sea-green-hover: #05c492;
+  --marigold: #ffc145;
+  --marigold-text: #ffc145;
+  --marigold-soft: #2e230c;
+  --coral: #f78c6b;
+  --coral-text: #f78c6b;
+  --coral-soft: #2c1913;
+  --cerulean: #118ab2;
+  --cerulean-text: #5fc3e4;
+  --cerulean-soft: #031920;
+  --raspberry: #ef476f;
+  --raspberry-text: #f7839f;
+  --raspberry-soft: #2b0d14;
+  --raspberry-hover: #e03a62;
+  --raspberry-deep: #bf2449;
+  --raspberry-on-dark: #f7839f;
+  --neutral: #8fa3aa;
+  --neutral-soft: #1a1d1f;
+
+  --scrim: rgba(0, 0, 0, 0.6);
+  --button-hover: #12333f;
+  --table-tint: #061a21;
+  --card-hover: #0a3140;
+  --closed-column: rgba(0, 0, 0, 0.55);
+  --closed-row-hover: rgba(10, 42, 53, 0.8);
+  --drop-area: rgba(4, 35, 46, 0.9);
+  --drop-over: rgba(6, 214, 160, 0.07);
+  --checkbox-edge: rgba(205, 216, 219, 0.4);
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+  --funnel-guide: rgba(205, 216, 219, 0.25);
+
+  --on-midnight-track: rgba(205, 216, 219, 0.1);
+  --on-midnight-grid: rgba(205, 216, 219, 0.12);
+  --on-midnight-rule: rgba(205, 216, 219, 0.14);
+  --on-midnight-pressed: rgba(205, 216, 219, 0.2);
+  --on-midnight-cursor: rgba(205, 216, 219, 0.3);
+  --on-midnight-axis: rgba(205, 216, 219, 0.7);
+  --on-midnight-muted: rgba(205, 216, 219, 0.75);
+  --on-midnight-soft: rgba(205, 216, 219, 0.8);
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-top-bar: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-side-panel: -8px 0 40px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-drag: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

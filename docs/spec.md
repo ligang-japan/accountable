@@ -155,7 +155,7 @@ Sign-in, user accounts or several users; following the device's dark mode settin
 
 ### R10 Light and dark mode
 
-- R10.1 Every page has a mode toggle in the top bar, between "Search everything" and "Add deal": a secondary icon button showing a Lucide Moon in light mode and a Sun in dark mode. Its accessible name is "Dark mode", with `aria-pressed` true in dark mode; its tooltip says "Switch to dark mode" or "Switch to light mode". It works with the mouse and the keyboard (Enter or Space).
+- R10.1 Every page has a mode toggle in the top bar, between "Search everything" and "Add deal": a secondary icon button showing a Lucide Moon in light mode and a Sun in dark mode. Its accessible name is "Dark mode", with `aria-pressed` true in dark mode; its tooltip (the browser's own, from `title`) says "Switch to dark mode" or "Switch to light mode". It works with the mouse and the keyboard (Enter or Space).
 - R10.2 Light mode is the default. Pressing the toggle switches every section at once, with no reload, and saves the choice in localStorage (key `accountable.theme`, `light` or `dark`; decision 15). Any other value, or no value, means light.
 - R10.3 The app opens in the saved mode, after a reload and after a restart, with no flash of the other mode: the mode is applied before the page first paints.
 - R10.4 If localStorage can't be read or written, the app opens in light mode and the toggle still switches for the current visit.
@@ -272,7 +272,7 @@ Routes that depend on today take an optional `today=YYYY-MM-DD` query parameter,
 - One form per record type (`components/forms/`), opened in a right-hand side panel for both Add and Edit. Organization and contact pickers are searchable comboboxes; the deal form's contact picker lists the chosen organization's contacts.
 - One `ConfirmDialog` loads the delete-impact counts before showing its message.
 - The pipeline uses dnd-kit's sortable lists, one per column, with a drag overlay so the card follows the pointer.
-- The mode is `data-theme="dark"` on `<html>`; light mode has no attribute. A few lines of inline script in `index.html` read localStorage and set it before the page paints (R10.3). `lib/theme` reads and saves the choice, and `ThemeToggle` in the top bar flips it. Components never ask which mode is on: they use tokens, and the tokens change with the attribute.
+- The mode is `data-theme="dark"` on `<html>`; light mode has no attribute. A few lines of inline script in `index.html` read localStorage and set it before the page paints (R10.3). `tokens.css` and `global.css` are linked from `index.html` right after that script, not imported from `main.tsx`, so they block the first paint in development too, where Vite would otherwise add them from JavaScript after an unstyled first paint. `lib/theme` reads and saves the choice, and `ThemeToggle` in the top bar flips it. Components never ask which mode is on: they use tokens, and the tokens change with the attribute.
 
 ### Look and feel
 
@@ -280,13 +280,13 @@ Follows `.claude/skills/brand`. Two modes, light (the default) and dark (R10), d
 
 **Tokens** (`frontend/src/styles/tokens.css`)
 
-Every color in the app is a token in `tokens.css`: CSS, inline SVG, the funnel and the Recharts charts all use them, and no other file holds a color value. Light values sit on `:root`; dark values sit on `:root[data-theme='dark']` in the same file and override only colors. Sizes, radii and fonts are the same in both modes.
+Every color in the app is a token in `tokens.css`: CSS, inline SVG, the funnel and the Recharts charts all use them, and no other file holds a color value, apart from the favicon's own two colors in `index.html` (it isn't part of the page). Recharts writes colors as SVG attributes, which can't hold `var()`, so the charts get their colors from classes in `global.css` (`.revenue-line`, `.won-lost`); the hand-drawn funnel and the probability ring use `var()` in inline styles. Light values sit on `:root`; dark values sit on `:root[data-theme='dark']` in the same file and override only colors. Sizes, radii and fonts are the same in both modes.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--bg` | `#F0F4F5` | `#04232E` | page background |
 | `--panel` | `#FFFFFF` | `#000000` | panels, cards, top bar, side panels, dialogs; rounded 12px, no outline |
-| `--panel-raised` | `#FFFFFF` | `#0A2A35` | secondary buttons, chart tooltips, the drag overlay |
+| `--panel-raised` | `#FFFFFF` | `#0A2A35` | secondary buttons, pickers and search results, chart tooltips, the drag overlay |
 | `--shadow` | `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.06)` | `0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.4)` | soft panel shadow |
 | `--scrim` | Midnight at 32% | black at 60% | behind dialogs and side panels |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | text |
@@ -302,8 +302,24 @@ Every color in the app is a token in `tokens.css`: CSS, inline SVG, the funnel a
 | `--raspberry-deep` | `#BF2449` | `#BF2449` | behind white text: "Late" and "Overdue" pills, error toasts |
 | `--raspberry-on-dark` | `#F7839F` | `#F7839F` | Raspberry for small text on the Midnight panel |
 | `--neutral` | `#8FA3AA` | `#8FA3AA` | Lost stage, empty chart areas |
+| `--white` | `#FFFFFF` | `#FFFFFF` | text on fills and on the Midnight panel |
+| `--won-soft` / `--won-text` | `#DCE4E7` / `#073B4C` | `#051318` / `#8CCBE0` | Won tag |
+| `--lost-text` | `#53666D` | `#AEBCC1` | Lost tag text |
+| `--sea-green-hover` / `--raspberry-hover` | `#05C492` / `#E03A62` | the same | primary and Delete buttons on hover |
+| `--button-hover` | `#F8FAFB` | `#12333F` | secondary buttons on hover |
+| `--table-tint` | `#FAFBFC` | `#061A21` | table header, table row on hover |
+| `--card-hover` | `#E8EEF0` | `#0A3140` | pipeline card on hover |
+| `--closed-column` | white at 55% | black at 55% | Won and Lost columns |
+| `--closed-row-hover` | white at 80% | `#0A2A35` at 80% | Won and Lost rows on hover |
+| `--drop-area` | `#F0F4F5` at 90% | `#04232E` at 90% | the drop area in Won and Lost |
+| `--drop-over` | Sea Green at 7% | Sea Green at 7% | a column while a card is over it |
+| `--checkbox-edge` | Midnight at 30% | Sea Mist at 40% | follow-up checkboxes |
+| `--chart-cursor` | Midnight at 4% | Sea Mist at 6% | the won-and-lost chart's hover band |
+| `--funnel-guide` | Midnight at 18% | Sea Mist at 25% | the funnel's dashed lines to "moved on" |
+| `--on-midnight-*` | Sea Mist at 10, 12, 14, 20, 30, 70, 75 and 80% | the same | tracks, gridlines, rules, pressed states, axis figures and labels on the Midnight panel |
+| `--shadow-top-bar`, `--shadow-popover`, `--shadow-side-panel`, `--shadow-dialog`, `--shadow-toast`, `--shadow-drag`, `--shadow-tooltip` | Midnight at 5–25% | black at 40–60% | the top bar, pickers, side panels, dialogs, toasts, the drag overlay, chart tooltips |
 
-Each color also has a `-soft` tint for backgrounds: pale in light mode, and in dark mode the fill at 18% over black (Sea Green `#01271D`, Marigold `#2E230C`, Coral `#2C1913`, Cerulean `#031920`, Raspberry `#2B0D14`, Neutral `#1A1D1F`). Fills carry Midnight text (Sea Green, Marigold, Coral) or white text at 14px bold and up (Cerulean, Raspberry, Won), in both modes. The small "Late" and "Overdue" pills use `--raspberry-deep` behind white text. Text variants are 4.5:1 or better where they are used, in both modes; in dark mode the lowest is muted text on `--panel-raised` at about 5.8:1.
+Each color also has a `-soft` tint for backgrounds: pale in light mode, and in dark mode the fill at 18% over black (Sea Green `#01271D`, Marigold `#2E230C`, Coral `#2C1913`, Cerulean `#031920`, Raspberry `#2B0D14`, Neutral `#1A1D1F`). Fills carry Midnight text (Sea Green, Marigold, Coral) or white text at 14px bold and up (Cerulean, Raspberry, Won), in both modes. The small "Late" and "Overdue" pills use `--raspberry-deep` behind white text. Text variants are 4.5:1 or better where they are used, in both modes; in dark mode the lowest is faint text on `--panel-raised` at about 5.8:1 (muted text there is about 6.6:1). `styles/tokens.test.ts` checks every text and background pair in both modes.
 
 **Type**
 
@@ -362,8 +378,8 @@ Written by `backend/app/seed.py` for a business that sells B2B software, with a 
 
 - **pytest** (`backend/tests/`): validation (R2), stage rules through PATCH and `/move` (R3), delete effects and counts (R4), activities and follow-up groups, timelines (R6), card ordering and renumbering, lists (R5), dashboard figures against a small hand-made dataset with a fixed `today` (R8), the seed's counts and spreads, startup create-and-seed (R1.3), the Host check (R1.7).
 - **Vitest** (next to the code in `frontend/src/`): reading and saving the mode, including a missing, unknown or unreadable value (R10.2, R10.4); the toggle's name, pressed state and icon; money and date formatting, board totals after a move, form validation, the deal form's probability, the table's search, sort and empty states, the delete dialog's message, the funnel, timeline entries, the API client's errors, the combobox, and each page rendered whole against a fake API that answers with responses captured from the seeded backend (`frontend/src/test-fixtures/api.json`), with the clock fixed at that seed day.
-- **Playwright** (`e2e/`): starts both servers itself, then walks through the product: add, search, sort, edit and delete each record type and check linked records; filter contacts; drag a card across and within columns, by mouse and keyboard, and refresh; a failed move rolls back; add a deal in a column; log an activity and follow-up and see it on every timeline it belongs to and on the dashboard; mark a deal Won and check the close date and dashboard; restart the backend and reseed; every page at 1024px; no requests leave the computer; the mode toggle switches every section and the choice survives a reload, with no flash of light mode (R10); every section in light mode matches its reference screenshot (R10.6). Every test fails on any browser console error. The spec files are labelled with the success criteria of the change that added them (SC1–SC8 are from `docs/changes/mvp/intent.md`; dark-mode SC2 and SC4 are from `docs/changes/dark-mode/intent.md`).
+- **Playwright** (`e2e/`): starts both servers itself, then walks through the product: add, search, sort, edit and delete each record type and check linked records; filter contacts; drag a card across and within columns, by mouse and keyboard, and refresh; a failed move rolls back; add a deal in a column; log an activity and follow-up and see it on every timeline it belongs to and on the dashboard; mark a deal Won and check the close date and dashboard; restart the backend and reseed; every page at 1024px; no requests leave the computer; the mode toggle switches every section and the choice survives a reload, with no flash of light mode (R10); every section in light mode matches its reference screenshot (R10.6). `e2e/docs-screenshots.spec.ts` writes the dashboard and pipeline screenshots in `docs/changes/dark-mode/`; it runs only with `DOC_SCREENSHOTS=1`, so it isn't part of `npm test`. Every test fails on any browser console error. The spec files are labelled with the success criteria of the change that added them (SC1–SC8 are from `docs/changes/mvp/intent.md`; dark-mode SC2 and SC4 are from `docs/changes/dark-mode/intent.md`).
 
-**Light-mode screenshots (R10.6).** The reference screenshots were taken on `main` before dark mode was added, one per section and record page, and are kept beside the test in `e2e/`, one set per platform the check runs on (macOS, and Linux for CI). So that dates and figures don't change from day to day, that test answers `/api` with the captured responses in `frontend/src/test-fixtures/api.json` and fixes the browser clock at their seed day, as the Vitest page tests do. The toggle is masked out. Any difference fails the test.
+**Light-mode screenshots (R10.6).** The reference screenshots in `e2e/light-mode.spec.ts-snapshots/` were taken from the code before dark mode was added, at 1280×900 in the UTC time zone, one set per platform the check runs on (`-darwin` for macOS, `-linux` for CI). There is one full-page screenshot per section and record page (`/organizations/9`, `/contacts/9`, `/deals/4`), and one of the window for each of three open states: the delete dialog on a deal, the Add deal side panel, and the toast after saving a deal. So that dates and figures don't change from day to day, that test answers `/api` with the captured responses in `frontend/src/test-fixtures/api.json` and fixes the browser clock at their seed day, 2 Dec 2026 10:00, as the Vitest page tests do. Adding the toggle moves the search box, so the top bar's right-hand group (from the search box to the right edge: search, toggle, Add deal) is hidden in those screenshots, and the search box and the top bar's "Add deal" button are compared as screenshots of their own instead. Animations and the caret are off, and any difference of a single pixel fails the test. To remake the references after a Chrome update, check out the reference commit, run the test with `--update-snapshots` and look at the diff; never remake them to hide a real light-mode change.
 
 Passing tests isn't the whole check: a change that touches the UI is also used in Chrome by a person, screen by screen, with the console open, and the result recorded in `docs/STATUS.md`.

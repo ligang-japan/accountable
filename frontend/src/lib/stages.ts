@@ -15,14 +15,14 @@ export const USUAL_PROBABILITY: Record<Stage, number> = {
   Lost: 0,
 };
 
-/** Fill for bars and dots; soft for tag backgrounds; text for words on light backgrounds. */
+/** CSS colors (token references) for bars and dots; soft for tag backgrounds; text for words on soft or panel backgrounds. */
 export const STAGE_COLOR: Record<Stage, { fill: string; soft: string; text: string }> = {
-  New: { fill: '#06D6A0', soft: '#DDF8EF', text: '#037A5C' },
-  Qualified: { fill: '#FFC145', soft: '#FFF2D6', text: '#946200' },
-  Proposal: { fill: '#F78C6B', soft: '#FDE6DE', text: '#B4471F' },
-  Negotiation: { fill: '#118AB2', soft: '#DCEEF4', text: '#0B6E8F' },
-  Won: { fill: '#073B4C', soft: '#DCE4E7', text: '#073B4C' },
-  Lost: { fill: '#8FA3AA', soft: '#E4EAEC', text: '#53666D' },
+  New: { fill: 'var(--sea-green)', soft: 'var(--sea-green-soft)', text: 'var(--sea-green-text)' },
+  Qualified: { fill: 'var(--marigold)', soft: 'var(--marigold-soft)', text: 'var(--marigold-text)' },
+  Proposal: { fill: 'var(--coral)', soft: 'var(--coral-soft)', text: 'var(--coral-text)' },
+  Negotiation: { fill: 'var(--cerulean)', soft: 'var(--cerulean-soft)', text: 'var(--cerulean-text)' },
+  Won: { fill: 'var(--won)', soft: 'var(--won-soft)', text: 'var(--won-text)' },
+  Lost: { fill: 'var(--neutral)', soft: 'var(--neutral-soft)', text: 'var(--lost-text)' },
 };
 
 export const isOpen = (stage: string) => (OPEN_STAGES as string[]).includes(stage);
@@ -30,9 +30,9 @@ export const isOpen = (stage: string) => (OPEN_STAGES as string[]).includes(stag
 export const CONTACT_STATUSES = ['Lead', 'Qualified', 'Customer'] as const;
 export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 export const STATUS_COLOR: Record<ContactStatus, { fill: string; soft: string; text: string }> = {
-  Lead: { fill: '#118AB2', soft: '#DCEEF4', text: '#0B6E8F' },
-  Qualified: { fill: '#FFC145', soft: '#FFF2D6', text: '#946200' },
-  Customer: { fill: '#06D6A0', soft: '#DDF8EF', text: '#037A5C' },
+  Lead: { fill: 'var(--cerulean)', soft: 'var(--cerulean-soft)', text: 'var(--cerulean-text)' },
+  Qualified: { fill: 'var(--marigold)', soft: 'var(--marigold-soft)', text: 'var(--marigold-text)' },
+  Customer: { fill: 'var(--sea-green)', soft: 'var(--sea-green-soft)', text: 'var(--sea-green-text)' },
 };
 
 export const ACTIVITY_TYPES = ['Note', 'Call', 'Email'] as const;

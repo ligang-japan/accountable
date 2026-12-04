@@ -1,4 +1,4 @@
-/** A deal's probability as a small ring in its stage color (R7.1). */
+/** A deal's probability as a small ring in its stage color (R7.1); `color` is a CSS color such as a var(). */
 export default function ProbabilityRing({ value, color, size = 36 }: { value: number; color: string; size?: number }) {
   const r = size / 2 - 3;
   const c = 2 * Math.PI * r;
@@ -12,13 +12,19 @@ export default function ProbabilityRing({ value, color, size = 36 }: { value: nu
       aria-label={`${value}% probability`}
       style={{ flex: 'none' }}
     >
-      <circle cx={size / 2} cy={size / 2} r={r} fill="#fff" stroke="#E4EAEC" strokeWidth={3} />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        style={{ fill: 'var(--panel)', stroke: 'var(--neutral-soft)' }}
+        strokeWidth={3}
+      />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={r}
         fill="none"
-        stroke={color}
+        style={{ stroke: color }}
         strokeWidth={3}
         strokeLinecap="round"
         strokeDasharray={`${filled} ${c}`}

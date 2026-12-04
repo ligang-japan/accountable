@@ -1,5 +1,8 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const CAPTURED_API_FILE = new URL('../frontend/src/test-fixtures/api.json', import.meta.url);
 
 /** Write the sample data again into the e2e database. */
 export function reseed() {
@@ -90,4 +93,27 @@ export async function pick(scope: Locator, label: string, option: string) {
   await box.click();
   await box.fill(option);
   await scope.getByRole('option', { name: option, exact: false }).first().click();
+}
+
+/** The day the captured responses were seeded, at 10:00 (as in the Vitest page tests). */
+export const CAPTURED_SEED_TIME = '2026-12-02T10:00:00Z';
+
+/**
+ * Answer `/api/*` from the responses captured from the seeded backend, and fix the
+ * clock at their seed day, so screenshots are the same whatever day they're taken.
+ * Use with `timezoneId: 'UTC'`. Changes answer with the record sent, as the Vitest fake does.
+ */
+export async function useCapturedApi(page: Page) {
+  const captured = JSON.parse(readFileSync(CAPTURED_API_FILE, 'utf8')) as Record<string, unknown>;
+  await page.clock.setFixedTime(CAPTURED_SEED_TIME);
+  // A predicate, not a glob: '**/api/**' would also catch the app's own /src/api/ modules.
+  await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/api/, '');
+    const method = request.method();
+    if (method === 'DELETE') return route.fulfill({ status: 204 });
+    if (method !== 'GET') return route.fulfill({ json: { id: 999, ...request.postDataJSON() } });
+    if (!(path in captured)) return route.fulfill({ status: 404, json: { detail: 'Not found' } });
+    return route.fulfill({ json: captured[path] });
+  });
 }

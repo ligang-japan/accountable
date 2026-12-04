@@ -47,16 +47,17 @@ Your data lives in `backend/data/accountable.db`, which git ignores. If the file
 - 2026-11-30: Compared the dashboard and pipeline with mockup D at 1440px in Chrome through Playwright and fixed what differed: dashboard content width (1360px, as in the mockup), Pipeline icon (Lucide `Kanban`, in the nav and the Open pipeline tile), roomier nav tabs on wide screens, a smaller pipeline header title and figures, Won/Lost rows without gaps, and a plain drop area with no dashed border. Seed figures differ from the mockup's made-up ones, which is expected. `npm test` passes.
 - 2026-12-02: **Harness: checks and hooks.** Added the `check`, `check:quick` and `format` scripts and `.gitleaks.toml` that the previous step's configs were missing. Fixed what the checks found: the four forms' `autoFocus` (an ESLint accessibility error) became a `data-autofocus` mark that the side panel focuses on open, so each form still starts in the same field. Frontend unit coverage went from 38% to 94% with page-level Vitest tests against a fake API built from captured seed responses. Added a lefthook pre-commit hook (format staged files, then lint, types, gitleaks), a Claude Code Stop hook that runs `npm run check:quick` and sends a failure back once per turn, and a Claude Code hook that blocks edits to `.env` files. Each hook was tested; see the Hooks section of `AGENTS.md`.
 - 2026-12-03: **Harness: CI.** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch: it installs gitleaks and scans the repo first, then sets up Node 26 and uv and runs `npm run check` with the runner's own Google Chrome. On failure it uploads the Playwright HTML report and traces (Playwright writes the HTML report only when `CI` is set). No secrets are used. Not yet run on GitHub.
+- 2026-12-05: **Dark mode** (`docs/changes/dark-mode/plan.md`). Every color moved into `tokens.css` (light values unchanged, proven pixel for pixel by `e2e/light-mode.spec.ts`), then a dark block, `lib/theme.ts`, the inline script in `index.html`, and `ThemeToggle` between the search box and "Add deal". Charts take their colors from classes in `global.css`, because Recharts writes colors as attributes. `tokens.css` and `global.css` are now linked from `index.html` after the script, so dev mode never paints unstyled before the mode is set. New tests: `theme`, `ThemeToggle`, `tokens` (both modes, every contrast pair), `noStrayColors`, `e2e/theme`, `e2e/light-mode`, and `e2e/docs-screenshots` (SC3, run only with `DOC_SCREENSHOTS=1`). Screenshots in `docs/changes/dark-mode/`. **Still open:** the `-linux` light-mode references (see below).
 
 ## Tests
 
-`npm run check` on 2 Dec 2026: **98 pytest (97% coverage), 138 Vitest (94% statements, 84% branches) and 42 Playwright tests, all passing**, with formatting, lint, types and gitleaks clean. Checked that a failing test makes `npm test` exit with code 1.
+`npm run check` on 5 Dec 2026: **98 pytest, 212 Vitest (94.5% statements, 84.6% branches) and 63 Playwright tests, all passing** (the 4 docs-screenshot tests are skipped unless `DOC_SCREENSHOTS=1`), with formatting, lint, types and gitleaks clean. Checked that a failing test makes `npm test` exit with code 1.
 
 | Suite | Files |
 | --- | --- |
 | Backend (`backend/tests/`) | `test_validation`, `test_stage_rules`, `test_deletes`, `test_activities`, `test_timelines`, `test_positions`, `test_dashboard`, `test_lists`, `test_seed`, `test_startup`, `test_health`, `test_hosts` |
 | Frontend (next to the code) | `money`, `dates`, `boardTotals`, `validation`, `DataTable`, `ConfirmDialog`, `DealForm`, `Funnel`, `Timeline` |
-| End to end (`e2e/`) | `start`, `organizations`, `contacts`, `deals`, `persistence`, `pipeline`, `activities`, `dashboard`. Every test fails on any browser console error. |
+| End to end (`e2e/`) | `start`, `organizations`, `contacts`, `deals`, `persistence`, `pipeline`, `activities`, `dashboard`, `theme`, `light-mode`, `docs-screenshots`. Every test fails on any browser console error. |
 
 ## Success criteria
 
@@ -97,6 +98,14 @@ Where the spec left room, or where building showed something it didn't say:
 - **Deleting from a record page** never refetches the deleted record. React Router finishes the move to the list as a transition, and on a slow machine (CI) the old page could redraw first and request its record again, getting a 404. `src/api/hooks.test.tsx` covers it.
 - **Global search** in the top bar finds organizations, contacts and deals by name and opens them.
 - **Tests beside `npm run dev`.** Vite 8 refuses a second dev server in the same project, so the end-to-end server runs with `--bypass-lock` and its own Vite cache folder.
+
+## Dark mode: light-mode references and walkthrough
+
+**Updating the light-mode references** (`e2e/light-mode.spec.ts-snapshots/`), only after a Chrome update changes pixels with no code change: check out the commit that added them, run `npx playwright test e2e/light-mode.spec.ts --update-snapshots`, look at the diff, and bring the new PNGs forward. Never remake them to hide a real light-mode change.
+
+**The `-linux` set is not made yet.** The `-darwin` set was taken from the unchanged code on 5 Dec 2026. The plan makes the Linux set in Docker (Playwright's image with Google Chrome), but on this Apple-silicon Mac Docker runs amd64 under qemu, where Chrome crashes on launch. Turning on "Use Rosetta for x86_64/amd64 emulation" in Docker Desktop should fix it; the Linux set must then be made from the pre-change UI (a worktree at the reference commit with the new `e2e/` files copied in). Until then the light-mode test fails on CI for lack of references.
+
+**Walkthrough, 5 Dec 2026, by the coding agent, in Chrome through Playwright at 1280px**, with the captured API: every section, the three record pages, the delete dialog, the Add deal panel with an open picker, global search results, the revenue chart tooltip, and a card being dragged on the board, in dark mode. Found and fixed: the toggle's icon was squeezed to 8px (its padding rule lost to `.btn`'s). Everything else reads well; dialogs are black on a darkened page with a shadow, as the spec says. Both modes at 1024px are covered by `start.spec`. **Still to do (you):** the same in your own Chrome, both modes, with the console open.
 
 ## Later ideas
 

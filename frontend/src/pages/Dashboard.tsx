@@ -161,7 +161,7 @@ function Tiles({ d }: { d: DashboardData }) {
         </div>
       </section>
       <section className="panel tile alert" aria-label="Overdue follow-ups">
-        <div className="tile-icon" style={{ background: 'var(--raspberry)', color: '#fff' }}>
+        <div className="tile-icon" style={{ background: 'var(--raspberry)', color: 'var(--white)' }}>
           <Clock size={22} aria-hidden="true" />
         </div>
         <div>

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { Building2, DollarSign, LayoutGrid, Plus, Users, Kanban } from 'lucide-react';
 import GlobalSearch from './GlobalSearch';
+import ThemeToggle from './ThemeToggle';
 
 const TABS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
@@ -25,6 +26,7 @@ export default function TopBar({ onAddDeal }: { onAddDeal: () => void }) {
         ))}
       </nav>
       <GlobalSearch />
+      <ThemeToggle />
       <button type="button" className="btn primary" onClick={onAddDeal}>
         <Plus size={16} aria-hidden="true" />
         Add deal
