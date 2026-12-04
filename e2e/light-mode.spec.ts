@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, test, useCapturedApi, type Page } from './fixtures';
 
 /**
@@ -85,4 +86,14 @@ test('a toast after saving looks as before', async ({ page }) => {
   await expect(page.locator('.toast')).toHaveText('Deal saved.');
   await page.waitForLoadState('networkidle');
   await expectPage(page, 'toast', false);
+});
+
+// A reference made on one platform only passes here and fails on the other, as CI runs Linux.
+test('every reference exists for both macOS and Linux', () => {
+  const files = readdirSync(new URL('./light-mode.spec.ts-snapshots/', import.meta.url));
+  const names = new Set(files.map((f) => f.replace(/-(darwin|linux)\.png$/, '')));
+  const missing = [...names].flatMap((n) =>
+    ['darwin', 'linux'].map((p) => `${n}-${p}.png`).filter((f) => !files.includes(f)),
+  );
+  expect(missing, 'Make the missing references from the pre-change UI (docs/STATUS.md)').toEqual([]);
 });

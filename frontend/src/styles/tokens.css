@@ -1,5 +1,6 @@
 /* Brand tokens (docs/spec.md, Look and feel). Every color in the app is one of these. */
 :root {
+  color-scheme: light; /* native controls: date pickers, select menus, scrollbars */
   --bg: #f0f4f5;
   --panel: #ffffff;
   --panel-raised: #ffffff; /* secondary buttons, pickers, chart tooltips, the drag overlay */
@@ -48,6 +49,7 @@
   --drop-over: rgba(6, 214, 160, 0.07);
   --checkbox-edge: rgba(7, 59, 76, 0.3);
   --chart-cursor: rgba(7, 59, 76, 0.04);
+  --chart-cursor-edge: #cccccc; /* Recharts' own outline, kept so light mode doesn't change */
   --funnel-guide: rgba(7, 59, 76, 0.18);
 
   /* Text and lines on the Midnight panel, the same in both modes */
@@ -79,6 +81,7 @@
 
 /* Dark mode (R10, decision 16): only colors change. */
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --bg: #04232e;
   --panel: #000000;
   --panel-raised: #0a2a35;
@@ -126,6 +129,7 @@
   --drop-over: rgba(6, 214, 160, 0.07);
   --checkbox-edge: rgba(205, 216, 219, 0.4);
   --chart-cursor: rgba(205, 216, 219, 0.06);
+  --chart-cursor-edge: transparent;
   --funnel-guide: rgba(205, 216, 219, 0.25);
 
   --on-midnight-track: rgba(205, 216, 219, 0.1);

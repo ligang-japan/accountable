@@ -1248,6 +1248,7 @@ table.data td.actions {
 }
 .won-lost .chart-cursor {
   fill: var(--chart-cursor);
+  stroke: var(--chart-cursor-edge);
 }
 .won-lost .bar-won path {
   fill: var(--sea-green);

@@ -114,10 +114,16 @@ test('side panels, dialogs, toasts and chart tooltips follow dark mode', async (
   const tip = page.locator('.chart-tip');
   await expect(tip).toBeVisible();
   expect([await style(tip, 'backgroundColor'), await style(tip, 'color')]).toEqual([RAISED, SEA_MIST]);
+  // The hover band has no light outline in dark mode.
+  const band = page.locator('.won-lost .chart-cursor');
+  expect(await band.evaluate((e) => getComputedStyle(e).stroke)).toBe('rgba(0, 0, 0, 0)');
 
   await page.locator('.topbar').getByRole('button', { name: 'Add deal' }).click();
   const panel = page.getByRole('dialog', { name: 'Add deal' });
   expect([await style(panel, 'backgroundColor'), await style(panel, 'color')]).toEqual([BLACK, SEA_MIST]);
+  // Native controls (date picker, select menus) are drawn dark too.
+  const closeDate = panel.getByLabel('Expected close date');
+  expect(await closeDate.evaluate((e) => getComputedStyle(e).colorScheme)).toBe('dark');
   await panel.getByRole('button', { name: 'Cancel' }).click();
 
   await page.goto('/deals/4');

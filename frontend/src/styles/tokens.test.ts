@@ -161,6 +161,7 @@ const LIGHT_BEFORE_DARK_MODE: Tokens = {
   '--drop-over': 'rgba(6, 214, 160, 0.07)',
   '--checkbox-edge': 'rgba(7, 59, 76, 0.3)',
   '--chart-cursor': 'rgba(7, 59, 76, 0.04)',
+  '--chart-cursor-edge': '#cccccc',
   '--funnel-guide': 'rgba(7, 59, 76, 0.18)',
   '--on-midnight-track': 'rgba(205, 216, 219, 0.1)',
   '--on-midnight-grid': 'rgba(205, 216, 219, 0.12)',

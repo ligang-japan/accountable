@@ -1,6 +1,6 @@
 # Dark mode: implementation report
 
-5 Dec 2026, branch `dark-mode`. Built from `plan.md`, phase by phase. Nothing is committed.
+5 Dec 2026, branch `dark-mode`. Built from `plan.md`, phase by phase, and committed as `08a7bb6`. The review's fixes are in `review-2026-12-05.md`.
 
 ## Result
 
@@ -22,13 +22,7 @@ Either way, they must come from code without the UI changes.
 
 ## Commit order (Risk 1)
 
-The plan wants the references committed before any UI change. You make the commits, so I made the `-darwin` references before touching `frontend/` and left the commits to you. To keep that order in history, make the first commit from only these files:
-
-- `e2e/fixtures.ts` (adds `useCapturedApi`)
-- `e2e/light-mode.spec.ts`
-- `e2e/light-mode.spec.ts-snapshots/`
-
-Then commit everything else.
+The plan wanted the references committed before any UI change. They were made before any change to `frontend/`, but they were committed together with the UI in `08a7bb6`, so history doesn't show the order. The proof left is that the test passes against them with 0 pixels different.
 
 ## Where the build differs from the plan
 
